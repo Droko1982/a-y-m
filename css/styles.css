@@ -1215,6 +1215,8 @@ body.cart-open { overflow: hidden; }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
 .to-top:hover { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 680px) { .to-top { left: 16px; bottom: 16px; width: 42px; height: 42px; } }
+/* En celular, el botón de subir y el de WhatsApp no tapan la última línea del pie */
+@media (max-width: 680px) { .footer-bottom { padding-bottom: 76px; } }
 
 .footer-bottom a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; }
 .footer-bottom a:hover { color: var(--accent); }
