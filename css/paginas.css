@@ -108,7 +108,7 @@
 .pg-info .eyebrow { margin-bottom: 12px; }
 .pg-subtitulo { color: var(--text-soft); font-size: .95rem; margin-bottom: 16px; }
 .pg-precio { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
-.pg-precio > span:first-child { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 600; }
+.pg-precio > span:first-child { font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 2rem; font-weight: 600; }
 .pg-precio .tag { margin: 0; }
 .pg-info .pg-lead { margin-bottom: 22px; }
 .pg-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 24px; }
@@ -131,12 +131,12 @@
 .pg-nota { font-size: .9rem; color: var(--text-soft); }
 .pg-cita {
     margin: 22px 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--accent);
-    font-family: 'Fraunces', serif; font-style: italic; font-size: 1.2rem; line-height: 1.5;
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-style: italic; font-size: 1.2rem; line-height: 1.5;
 }
 .pg-datos-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0; }
 @media (max-width: 640px) { .pg-datos-num { grid-template-columns: 1fr; } }
 .pg-dato { background: var(--surface); border: 1px solid var(--line); padding: 16px; }
-.pg-dato strong { display: block; font-family: 'Fraunces', serif; font-size: 1.7rem; color: var(--accent); }
+.pg-dato strong { display: block; font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 1.7rem; color: var(--accent); }
 .pg-dato span { font-size: .9rem; color: var(--text-soft); }
 .pg-faq { border-bottom: 1px solid var(--line); padding: 18px 0; }
 .pg-faq h2 { font-size: 1.15rem; margin: 0 0 6px; }
@@ -150,3 +150,9 @@
 .pg-redes { font-size: .88rem; }
 .pg-redes a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px; }
 
+
+/* Ficha: elegir talla antes de pedir por WhatsApp */
+.pg-tallas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 16px; }
+.pg-tallas-label { font-size: .86rem; color: var(--text-soft); margin-right: 4px; }
+.pg-tallas .size-pill.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.link-guia-pg { font-size: .84rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }

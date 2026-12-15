@@ -263,9 +263,9 @@ collections:
             fields:
               - { name: aviso_es, label: "Aviso de la barra superior", widget: string, required: false }
               - { name: eyebrow_es, label: "Línea pequeña sobre el título", widget: string, required: false }
-              - { name: titulo_es, label: "Título grande", widget: string, required: false }
+              - { name: titulo_es, label: "Frase de la marca", widget: string, required: false, hint: "Va en letra cursiva debajo del título principal de la portada. El título principal (Camisetas estampadas de animales con propósito) es fijo porque es el que lee Google." }
               - { name: texto_es, label: "Texto bajo el título", widget: text, required: false }
-              - { name: boton1_es, label: "Botón 1 · ver colección", widget: string, required: false }
+              - { name: boton1_es, label: "Botón · ver colección Océano", widget: string, required: false, hint: "Aparece debajo de las camisetas destacadas de la portada." }
               - { name: boton2_es, label: "Botón 2 · WhatsApp", widget: string, required: false }
 
               # ----- Franja de valores (las 4 tarjetas bajo la portada) -----

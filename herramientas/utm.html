@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de enlaces con campaña · A&amp;M Universe</title>
+<!-- Herramienta interna del equipo: fuera de Google, del sitemap y del menú -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--bg:#F6F2EA;--surface:#FCFAF4;--text:#2E251C;--soft:#75664F;--accent:#8A6432;--accent-ink:#fff;--olive:#5A6537;--olive-ink:#F5F0E4;--line:rgba(46,37,28,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#0D0D0D;--surface:#191919;--text:#ECE3D1;--soft:#A99C86;--accent:#CBA968;--accent-ink:#0D0D0D;--olive:#77844A;--olive-ink:#14120B;--line:rgba(236,227,209,.16)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:28px 18px 60px}
+main{max-width:720px;margin:0 auto}
+h1{font-family:Georgia,serif;font-weight:500;font-size:1.7rem;margin-bottom:4px}
+h2{font-family:Georgia,serif;font-weight:500;font-size:1.2rem;margin:28px 0 10px}
+.sub{color:var(--soft);margin-bottom:22px;font-size:.95rem}
+form{display:grid;gap:16px;background:var(--surface);border:1px solid var(--line);padding:20px}
+label{font-weight:600;font-size:.92rem;display:block;margin-bottom:6px}
+.ayuda{font-weight:400;color:var(--soft);font-size:.82rem}
+select,input{width:100%;font:inherit;padding:11px 12px;background:var(--bg);color:var(--text);border:1.5px solid var(--line)}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.fila{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{font-weight:500;margin:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);padding:8px 12px;cursor:pointer;font-size:.9rem}
+.chips input{width:auto;accent-color:var(--accent)}
+.chips label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#otro-caja[hidden]{display:none}
+.resultado{margin-top:22px;background:var(--surface);border:1px solid var(--line);padding:20px}
+.url{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;word-break:break-all;background:var(--bg);border:1px solid var(--line);padding:12px;margin:8px 0 12px}
+.ref{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:var(--olive)}
+@media (prefers-color-scheme:dark){.ref{color:#B9C08A}}
+.botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+button,.boton{font:inherit;font-weight:600;padding:11px 16px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.sec,.boton.sec{background:transparent;color:var(--text);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.qr{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:18px}
+.qr canvas{background:#fff;border:1px solid var(--line);width:200px;height:200px;image-rendering:pixelated}
+.aviso{font-size:.84rem;color:var(--soft);margin-top:8px}
+.aviso.alerta{color:#B4472C}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.u{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.vacio{color:var(--soft);font-size:.9rem}
+.ok{color:var(--olive);font-weight:600;margin-left:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Enlaces con campaña</h1>
+<p class="sub">Arma el enlace para cada publicación, historia, QR o empaque. Así, cuando alguien escriba por WhatsApp desde la página, el mensaje dirá de dónde vino (por ejemplo <span class="ref">Ref: WEB-CARRITO-IG-navidad #K7P2Q</span>).</p>
+
+<form id="f" autocomplete="off">
+    <div>
+        <label>Red o lugar donde va el enlace</label>
+        <div class="chips" id="red">
+            <label><input type="radio" name="red" value="instagram" checked> Instagram</label>
+            <label><input type="radio" name="red" value="facebook"> Facebook</label>
+            <label><input type="radio" name="red" value="tiktok"> TikTok</label>
+            <label><input type="radio" name="red" value="whatsapp"> WhatsApp</label>
+            <label><input type="radio" name="red" value="google"> Google</label>
+            <label><input type="radio" name="red" value="qr"> QR</label>
+            <label><input type="radio" name="red" value="otro"> Otro</label>
+        </div>
+        <div id="otro-caja" hidden style="margin-top:10px">
+            <input id="otro" placeholder="¿Cuál? Ej.: linktree, correo, volante">
+        </div>
+    </div>
+
+    <div>
+        <label>Formato</label>
+        <div class="chips" id="formato">
+            <label><input type="radio" name="formato" value="bio" checked> Bio</label>
+            <label><input type="radio" name="formato" value="historias"> Historias</label>
+            <label><input type="radio" name="formato" value="post"> Post</label>
+            <label><input type="radio" name="formato" value="estado"> Estado</label>
+            <label><input type="radio" name="formato" value="pago"> Pago (anuncio)</label>
+            <label><input type="radio" name="formato" value="empaque"> Empaque</label>
+            <label><input type="radio" name="formato" value="feria"> Feria</label>
+        </div>
+    </div>
+
+    <div class="fila">
+        <div>
+            <label for="campana">Nombre de la campaña <span class="ayuda">(opcional)</span></label>
+            <input id="campana" placeholder="Ej.: navidad, felina-lanzamiento" maxlength="60">
+            <p class="aviso" id="campana-aviso">Se guarda en minúsculas, sin tildes ni espacios.</p>
+        </div>
+        <div>
+            <label for="destino">¿A dónde lleva?</label>
+            <select id="destino">
+                <option value="/links/">Página de enlaces (para la bio)</option>
+                <option value="/#tienda">Tienda (portada)</option>
+                <option value="/#camisetas">Camisetas destacadas</option>
+                <option value="/#oceano">Colección Océano</option>
+                <option value="/#felina">Colección Felina</option>
+                <option value="/#esenciales">Esenciales</option>
+                <option value="/camisetas/">Catálogo completo</option>
+                <optgroup label="Una camiseta" id="camisetas"></optgroup>
+            </select>
+        </div>
+    </div>
+</form>
+
+<section class="resultado" aria-live="polite">
+    <strong>Tu enlace</strong>
+    <div class="url" id="url"></div>
+    <div class="botones">
+        <button type="button" id="copiar">Copiar enlace</button>
+        <a class="boton sec" id="abrir" href="#" target="_blank" rel="noopener">Probarlo</a>
+        <button type="button" class="sec" id="guardar">Guardar en la lista</button>
+        <span class="ok" id="ok" hidden>✓ Copiado</span>
+    </div>
+    <p class="aviso">En WhatsApp se verá como: <span class="ref" id="ref"></span></p>
+    <div class="qr">
+        <canvas id="qr" width="200" height="200" aria-label="Código QR del enlace"></canvas>
+        <div>
+            <p class="aviso" style="margin-top:0">Código QR del mismo enlace, para empaques, volantes o ferias.</p>
+            <div class="botones"><button type="button" class="sec" id="png">Descargar QR (PNG)</button></div>
+            <p class="aviso" id="qr-aviso"></p>
+        </div>
+    </div>
+</section>
+
+<h2>Enlaces guardados</h2>
+<p class="aviso">Se guardan solo en este navegador.</p>
+<div id="lista"></div>
+</main>
+
+<script src="/js/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* El sitio público; si la herramienta se abre en local, los enlaces igual apuntan a la tienda real */
+  var SITIO = /(^|\.)aymuniverse\.com$/.test(location.hostname) ? location.origin : "https://aymuniverse.com";
+  /* Igual que js/whatsapp.js: así se ve el canal en la referencia */
+  var CANALES = { instagram: "IG", ig: "IG", facebook: "FB", fb: "FB", tiktok: "TIKTOK", google: "GOOGLE" };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function normalizar(t) {
+    return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim()
+      .replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  }
+  function valor(nombre) { var e = document.querySelector('input[name="' + nombre + '"]:checked'); return e ? e.value : ""; }
+
+  function datos() {
+    var red = valor("red");
+    var fuente = red === "otro" ? normalizar($("otro").value) || "otro" : red;
+    return { fuente: fuente, medio: valor("formato"), campana: normalizar($("campana").value), destino: $("destino").value };
+  }
+  function enlace(d) {
+    var h = d.destino, i = h.indexOf("#");
+    var ruta = i >= 0 ? h.slice(0, i) : h, ancla = i >= 0 ? h.slice(i) : "";
+    var q = new URLSearchParams();
+    q.set("utm_source", d.fuente); q.set("utm_medium", d.medio);
+    if (d.campana) q.set("utm_campaign", d.campana);
+    return SITIO + ruta + "?" + q.toString() + ancla;
+  }
+  function referencia(d) {
+    var canal = CANALES[d.fuente] || d.fuente.toUpperCase().replace(/[^A-Z0-9_]/g, "").slice(0, 16);
+    var c = d.campana.slice(0, 12);
+    return "Ref: WEB-CARRITO-" + canal + (c ? "-" + c : "") + " #K7P2Q";
+  }
+
+  var actual = "";
+  function pintar() {
+    var d = datos();
+    $("otro-caja").hidden = valor("red") !== "otro";
+    actual = enlace(d);
+    $("url").textContent = actual;
+    $("abrir").href = actual;
+    $("ref").textContent = referencia(d);
+    var av = $("campana-aviso");
+    if (d.campana.length > 12) {
+      av.textContent = "Se guarda como «" + d.campana + "». En WhatsApp solo caben 12 letras: «" + d.campana.slice(0, 12) + "». Mejor un nombre corto.";
+      av.className = "aviso alerta";
+    } else {
+      av.textContent = d.campana ? "Se guarda como «" + d.campana + "»." : "Se guarda en minúsculas, sin tildes ni espacios.";
+      av.className = "aviso";
+    }
+    dibujarQR(actual);
+  }
+
+  /* ---------- Copiar, guardar, lista ---------- */
+  function avisoOk(t) { var o = $("ok"); o.textContent = t; o.hidden = false; setTimeout(function () { o.hidden = true; }, 1800); }
+  $("copiar").addEventListener("click", function () {
+    var hecho = function () { avisoOk("✓ Copiado"); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(actual).then(hecho, copiarViejo);
+    else copiarViejo();
+    function copiarViejo() { var t = document.createElement("textarea"); t.value = actual; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); hecho(); } catch (e) {} t.remove(); }
+  });
+  var CLAVE = "aym-utm-lista";
+  function lista() { try { return JSON.parse(localStorage.getItem(CLAVE) || "[]"); } catch (e) { return []; } }
+  function pintarLista() {
+    var l = lista();
+    if (!l.length) { $("lista").innerHTML = '<p class="vacio">Todavía no hay enlaces guardados.</p>'; return; }
+    var esc = function (s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+    $("lista").innerHTML = "<table><thead><tr><th>Fecha</th><th>Enlace</th><th></th></tr></thead><tbody>" +
+      l.map(function (x, i) {
+        return "<tr><td>" + esc(x.fecha) + "</td><td class='u'>" + esc(x.url) + "</td><td><button type='button' class='sec' data-copiar='" + i + "'>Copiar</button></td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  $("guardar").addEventListener("click", function () {
+    var l = lista().filter(function (x) { return x.url !== actual; });
+    l.unshift({ url: actual, fecha: new Date().toLocaleDateString("es-CO") });
+    try { localStorage.setItem(CLAVE, JSON.stringify(l.slice(0, 30))); } catch (e) {}
+    pintarLista(); avisoOk("✓ Guardado");
+  });
+  $("lista").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copiar]"); if (!b) return;
+    var x = lista()[+b.getAttribute("data-copiar")]; if (!x) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(x.url).then(function () { b.textContent = "✓"; });
+  });
+
+  /* ---------- Camisetas: sus páginas propias (data/urls.json) ---------- */
+  fetch("/data/urls.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (u) {
+    var vistas = {}, g = $("camisetas");
+    Object.keys(u || {}).map(function (k) { return u[k]; }).filter(function (x) { return x && !vistas[x] && (vistas[x] = 1); })
+      .sort().forEach(function (url) {
+        var o = document.createElement("option");
+        o.value = url;
+        o.textContent = url.replace(/^\/camisetas\/|\/$/g, "").replace(/-/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+        g.appendChild(o);
+      });
+  }).catch(function () {});
+
+  $("f").addEventListener("input", pintar);
+  $("f").addEventListener("change", pintar);
+
+  /* =========================================================
+     Código QR, sin librerías (modo byte, corrección M ≈15 %).
+     Sigue la norma ISO/IEC 18004 (mismo método que el generador
+     libre de Project Nayuki): datos → bloques Reed-Solomon →
+     patrones fijos → máscara con menor penalización.
+     ========================================================= */
+  var ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26];
+  var BLOQUES_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16];
+  function modulosDatos(v) {
+    var r = (16 * v + 128) * v + 64;
+    if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  function palabrasDatos(v) { return Math.floor(modulosDatos(v) / 8) - ECC_M[v] * BLOQUES_M[v]; }
+  function gfMul(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; }
+  function rsDivisor(g) {
+    var r = []; for (var i = 0; i < g - 1; i++) r.push(0); r.push(1);
+    var raiz = 1;
+    for (i = 0; i < g; i++) {
+      for (var j = 0; j < r.length; j++) { r[j] = gfMul(r[j], raiz); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+      raiz = gfMul(raiz, 2);
+    }
+    return r;
+  }
+  function rsResto(datos, div) {
+    var r = div.map(function () { return 0; });
+    datos.forEach(function (b) {
+      var f = b ^ r.shift(); r.push(0);
+      div.forEach(function (c, i) { r[i] ^= gfMul(c, f); });
+    });
+    return r;
+  }
+  function posAlineacion(v, tam) {
+    if (v === 1) return [];
+    var n = Math.floor(v / 7) + 2, paso = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6];
+    for (var p = tam - 7; r.length < n; p -= paso) r.splice(1, 0, p);
+    return r;
+  }
+
+  function qrMatriz(texto) {
+    var bytes = Array.from(new TextEncoder().encode(texto));
+    var v = 1;
+    for (; v <= 20; v++) { var bits = 4 + (v < 10 ? 8 : 16) + bytes.length * 8; if (bits <= palabrasDatos(v) * 8) break; }
+    if (v > 20) throw new Error("Enlace demasiado largo para el QR");
+    /* Datos: modo byte (0100) + longitud + bytes + terminador + relleno */
+    var bb = [];
+    var poner = function (val, n) { for (var i = n - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+    poner(4, 4); poner(bytes.length, v < 10 ? 8 : 16); bytes.forEach(function (b) { poner(b, 8); });
+    var cap = palabrasDatos(v) * 8;
+    poner(0, Math.min(4, cap - bb.length)); poner(0, (8 - bb.length % 8) % 8);
+    for (var pad = 0xEC; bb.length < cap; pad ^= 0xEC ^ 0x11) poner(pad, 8);
+    var datos = []; for (var i = 0; i < bb.length; i += 8) { var x = 0; for (var j = 0; j < 8; j++) x = (x << 1) | bb[i + j]; datos.push(x); }
+    /* Corrección de errores e intercalado */
+    var nb = BLOQUES_M[v], ecc = ECC_M[v], crudas = Math.floor(modulosDatos(v) / 8);
+    var cortos = nb - crudas % nb, largoCorto = Math.floor(crudas / nb), div = rsDivisor(ecc), bloques = [];
+    for (i = 0, x = 0; i < nb; i++) {
+      var d = datos.slice(x, x + largoCorto - ecc + (i < cortos ? 0 : 1)); x += d.length;
+      var e = rsResto(d, div); if (i < cortos) d.push(0);
+      bloques.push(d.concat(e));
+    }
+    var final = [];
+    for (i = 0; i < bloques[0].length; i++) for (j = 0; j < bloques.length; j++) if (i !== largoCorto - ecc || j >= cortos) final.push(bloques[j][i]);
+    /* Matriz y patrones fijos */
+    var tam = v * 4 + 17, m = [], fijo = [];
+    for (i = 0; i < tam; i++) { m.push(new Array(tam).fill(false)); fijo.push(new Array(tam).fill(false)); }
+    var fijar = function (cx, cy, osc) { m[cy][cx] = osc; fijo[cy][cx] = true; };
+    for (i = 0; i < tam; i++) { fijar(6, i, i % 2 === 0); fijar(i, 6, i % 2 === 0); }
+    [[3, 3], [tam - 4, 3], [3, tam - 4]].forEach(function (c) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var xx = c[0] + dx, yy = c[1] + dy, dist = Math.max(Math.abs(dx), Math.abs(dy));
+        if (xx >= 0 && xx < tam && yy >= 0 && yy < tam) fijar(xx, yy, dist !== 2 && dist !== 4);
+      }
+    });
+    var al = posAlineacion(v, tam);
+    al.forEach(function (ay, a) { al.forEach(function (ax, b) {
+      if ((a === 0 && b === 0) || (a === 0 && b === al.length - 1) || (a === al.length - 1 && b === 0)) return;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) fijar(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }); });
+    var formato = function (mask) {
+      var dat = (0 << 3) | mask, rem = dat; // corrección M = 00
+      for (var k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var b = ((dat << 10) | rem) ^ 0x5412, bit = function (n) { return ((b >>> n) & 1) !== 0; };
+      for (k = 0; k <= 5; k++) fijar(8, k, bit(k));
+      fijar(8, 7, bit(6)); fijar(8, 8, bit(7)); fijar(7, 8, bit(8));
+      for (k = 9; k < 15; k++) fijar(14 - k, 8, bit(k));
+      for (k = 0; k < 8; k++) fijar(tam - 1 - k, 8, bit(k));
+      for (k = 8; k < 15; k++) fijar(8, tam - 15 + k, bit(k));
+      fijar(8, tam - 8, true);
+    };
+    formato(0);
+    if (v >= 7) {
+      var rem = v; for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      var vb = (v << 12) | rem;
+      for (i = 0; i < 18; i++) { var bit = ((vb >>> i) & 1) !== 0, a2 = tam - 11 + i % 3, b2 = Math.floor(i / 3); fijar(a2, b2, bit); fijar(b2, a2, bit); }
+    }
+    /* Datos en zigzag */
+    var n = 0;
+    for (var der = tam - 1; der >= 1; der -= 2) {
+      if (der === 6) der = 5;
+      for (var vert = 0; vert < tam; vert++) for (j = 0; j < 2; j++) {
+        var cx = der - j, sube = ((der + 1) & 2) === 0, cy = sube ? tam - 1 - vert : vert;
+        if (!fijo[cy][cx] && n < final.length * 8) { m[cy][cx] = ((final[n >>> 3] >>> (7 - (n & 7))) & 1) !== 0; n++; }
+      }
+    }
+    /* Máscara: se prueban las 8 y se queda la de menor penalización */
+    var mascaras = [
+      function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; },
+      function (x) { return x % 3 === 0; }, function (x, y) { return (x + y) % 3 === 0; },
+      function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+      function (x, y) { return x * y % 2 + x * y % 3 === 0; },
+      function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; },
+      function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }
+    ];
+    var aplicar = function (k) { for (var y = 0; y < tam; y++) for (var x = 0; x < tam; x++) if (!fijo[y][x] && mascaras[k](x, y)) m[y][x] = !m[y][x]; };
+    var mejor = 0, menor = Infinity;
+    for (var k = 0; k < 8; k++) { aplicar(k); formato(k); var p = penalizacion(m, tam); if (p < menor) { menor = p; mejor = k; } aplicar(k); }
+    aplicar(mejor); formato(mejor);
+    return m;
+  }
+  /* Penalización de la norma: filas/columnas iguales, bloques 2×2,
+     patrones parecidos a los de esquina y balance de oscuros. */
+  function penalizacion(m, tam) {
+    var p = 0, x, y, oscuros = 0, patron = /10111010000|00001011101/g;
+    for (var eje = 0; eje < 2; eje++) for (y = 0; y < tam; y++) {
+      var run = 1, linea = "";
+      for (x = 0; x < tam; x++) {
+        var c = eje ? m[x][y] : m[y][x];
+        linea += c ? "1" : "0";
+        if (x > 0 && c === (eje ? m[x - 1][y] : m[y][x - 1])) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+      }
+      p += (("0000" + linea + "0000").match(patron) || []).length * 40;
+    }
+    for (y = 0; y < tam - 1; y++) for (x = 0; x < tam - 1; x++) { var c2 = m[y][x]; if (c2 === m[y][x + 1] && c2 === m[y + 1][x] && c2 === m[y + 1][x + 1]) p += 3; }
+    for (y = 0; y < tam; y++) for (x = 0; x < tam; x++) if (m[y][x]) oscuros++;
+    var total = tam * tam;
+    p += (Math.ceil(Math.abs(oscuros * 20 - total * 10) / total) - 1) * 10;
+    return p;
+  }
+  function dibujarQR(texto, escala) {
+    var c = escala ? document.createElement("canvas") : $("qr");
+    try {
+      var m = qrMatriz(texto), tam = m.length, borde = 4, total = tam + borde * 2;
+      var s = escala || Math.floor(200 / total) || 1;
+      c.width = c.height = total * s;
+      var g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#000";
+      for (var y = 0; y < tam; y++) for (var x = 0; x < tam; x++) if (m[y][x]) g.fillRect((x + borde) * s, (y + borde) * s, s, s);
+      if (!escala) $("qr-aviso").textContent = "";
+    } catch (e) { if (!escala) $("qr-aviso").textContent = e.message; }
+    return c;
+  }
+  $("png").addEventListener("click", function () {
+    var c = dibujarQR(actual, 16), d = datos();
+    var a = document.createElement("a");
+    a.download = "qr-aymuniverse-" + d.fuente + "-" + d.medio + (d.campana ? "-" + d.campana : "") + ".png";
+    a.href = c.toDataURL("image/png"); a.click();
+  });
+  window.qrMatriz = qrMatriz; // para las pruebas
+
+  pintar();
+  pintarLista();
+})();
+</script>
+</body>
+</html>

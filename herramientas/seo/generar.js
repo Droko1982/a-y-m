@@ -127,7 +127,9 @@ function hoy() { return new Date().toISOString().slice(0, 10); }
 const INDEX_SRC = fs.readFileSync(path.join(RAIZ, "index.html"), "utf8");
 const SITIO = (INDEX_SRC.match(/<link rel="canonical" href="([^"]+)"/i) || [, "https://aymuniverse.com/"])[1].replace(/\/+$/, "");
 const HOST = SITIO.replace(/^https?:\/\//, "");
-const WA = (INDEX_SRC.match(/wa\.me\/(\d{8,15})/) || [, "573215799683"])[1];
+/* El número sale de js/config.js (WHATSAPP), el mismo que usa js/whatsapp.js */
+const CONFIG_JS = (() => { try { return fs.readFileSync(path.join(RAIZ, "js", "config.js"), "utf8"); } catch (e) { return ""; } })();
+const WA = (CONFIG_JS.match(/WHATSAPP\s*:\s*"(\d{8,15})"/) || [, "573215799683"])[1];
 const WA_VISIBLE = WA.replace(/^57/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 const CORREO = (INDEX_SRC.match(/mailto:([^"?]+)/) || [, ""])[1];
 const MARCA = "A&M Universe";
@@ -271,12 +273,23 @@ function etiquetaProducto(p) {
   if (p.espacio === "esenciales") return "Camiseta básica " + p.nombre;
   return "Camiseta " + (p.fit === "oversized" ? "oversized " : "") + p.nombre;
 }
+/* Texto alternativo descriptivo: "Camiseta oversized Ballena 52 colección Océano A&M Universe" */
+function altFoto(p, color) {
+  const donde = p.espacio === "esenciales" ? "Esenciales" : "colección " + COLECCIONES[p.coleccion].nombre;
+  return (etiquetaProducto(p) + (color ? " color " + color.toLowerCase() : "") + " " + donde + " " + MARCA).replace(/\s+/g, " ");
+}
 function enlaceTienda(p) {
   const hash = p.espacio === "esenciales" ? "esenciales" : COLECCIONES[p.coleccion].hash;
   return "/?camiseta=" + encodeURIComponent(p.id) + "#" + hash;
 }
-function waEnlace(texto) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(texto); }
-const WA_GENERAL = waEnlace("¡Hola A&M Universe! 🐱 Quiero más información sobre las camisetas.");
+/* Ningún enlace de WhatsApp lleva el número escrito: se marca con data-wa y
+   js/whatsapp.js le pone la dirección con el mensaje y la referencia de la
+   visita (Ref: WEB-ORIGEN-CANAL #código). Sin JavaScript lleva a Contacto. */
+function waAttrs(origen, extra) {
+  let a = 'data-wa="' + esc(origen) + '" href="/#contacto" target="_blank" rel="noopener"';
+  for (const [k, v] of Object.entries(extra || {})) if (v !== "" && v != null) a += " data-wa-" + k + '="' + esc(v) + '"';
+  return a;
+}
 
 /* =========================================================
    5. Plantilla común
@@ -352,15 +365,12 @@ ${o.precio ? `<meta property="product:price:amount" content="${o.precio}">\n<met
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
 <link rel="stylesheet" href="/css/paginas.css">
 ${o.precargar ? `<link rel="preload" as="image" href="${esc("/" + encodeURI(ruta(o.precargar)))}">\n` : ""}<script>(function(){var t;try{t=localStorage.getItem("aym-theme")}catch(e){}if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)})();</script>
 ${ld.map(jsonld).join("\n")}
 </head>
-<body class="pg">
+<body class="pg"${o.producto ? ' data-producto="' + esc(JSON.stringify(o.producto)) + '"' : ""}>
 <a class="pg-saltar" href="#contenido">Saltar al contenido</a>
 <div class="topbar"><span>🐾 Un porcentaje de cada venta ayuda a los animales de la calle · Envíos a toda Colombia</span></div>
 <header class="pg-header">
@@ -406,7 +416,7 @@ ${o.cuerpo}
       <a href="/politicas.html">Políticas y términos</a>
     </nav>
     <div class="footer-contact">
-      <a href="${esc(WA_GENERAL)}" target="_blank" rel="noopener">${ICONO_WA.replace('width="18" height="18"', 'class="ci" width="15" height="15"')} WhatsApp: ${WA_VISIBLE}</a>
+      <a ${waAttrs("PIE")}>${ICONO_WA.replace('width="18" height="18"', 'class="ci" width="15" height="15"')} WhatsApp: ${WA_VISIBLE}</a>
       ${CORREO ? `<a href="mailto:${esc(CORREO)}">${esc(CORREO)}</a>` : ""}
       <span>${LUGAR} · Colombia</span>
       ${redes}
@@ -417,12 +427,25 @@ ${o.cuerpo}
       <span>© ${new Date().getFullYear()} ${MARCA} · <a href="/politicas.html">Políticas y términos</a></span>
       <span>Hecho en el Quindío, Colombia</span>
       <span class="footer-dev">Sitio donado con amor <fl-credit-group>por&nbsp;<a class="fl-credit" href="https://fastlabstudio.com/" target="_blank" rel="noopener" title="FastLab · fastlabstudio.com" style="display:inline-flex;align-items:center;gap:.38em;padding:.26em .8em .26em .62em;border-radius:999px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff!important;font-weight:700;font-style:normal;letter-spacing:.01em;text-transform:none;font-size:13px!important;line-height:1.25;text-decoration:none!important;white-space:nowrap;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 10px rgba(37,99,235,.35);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease"><svg style="width:1em!important;height:1em!important;flex:none;display:inline-block" class="fl-bolt" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>FastLab<svg style="width:1em!important;height:1em!important;flex:none;display:inline-block" class="fl-arrow" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a><style>fl-credit-group{white-space:nowrap}a.fl-credit .fl-arrow{transition:transform .18s ease}a.fl-credit:hover,a.fl-credit:focus-visible{transform:translateY(-1px);filter:brightness(1.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 4px 16px rgba(124,58,237,.5)!important}a.fl-credit:hover .fl-arrow,a.fl-credit:focus-visible .fl-arrow{transform:translate(2px,-2px)}a.fl-credit:focus-visible{outline:2px solid #fff;outline-offset:2px}</style><script>/*fl-guard*/(function () { if (window.__flGuard) return; window.__flGuard = 1; var GAP = 12, W = [], timer = 0, raf = 0, padEl = null, padBase = 0, padCur = 0, padInline = '', padPrio = ''; function badge() { return document.querySelector('a.fl-credit'); } function skip(el) { try { return !!el.closest('[id*=cookie i],[id*=consent i],[class*=cookie],[class*=consent],[class*=toast],[class*=banner]'); } catch (e) { return false; } } function scan() { var a = badge(), els, i, el, cs; W = []; if (!a || !document.body) return; els = document.body.getElementsByTagName('*'); for (i = 0; i < els.length; i++) { el = els[i]; if (el.offsetParent !== null) continue; if (el === a || a.contains(el) || el.contains(a)) continue; cs = getComputedStyle(el); if (cs.position !== 'fixed' || skip(el)) continue; W.push(el); } } function put(el, s) { s = Math.round(s); if ((el.__flS || 0) === s) return; el.__flS = s; try { if (el.__flA) { el.__flA.cancel(); el.__flA = null; } if (s) { el.__flA = el.animate([{ translate: '0 ' + (-s) + 'px' }, { translate: '0 ' + (-s) + 'px' }], { duration: 1, fill: 'forwards' }); el.__flA.finish(); } } catch (e) { el.style.setProperty('translate', s ? '0 ' + (-s) + 'px' : ''); } } function unreserve() { if (!padEl) return; if (padInline) padEl.style.setProperty('padding-bottom', padInline, padPrio); else padEl.style.removeProperty('padding-bottom'); padEl = null; padCur = 0; } function reserve(a, h) { var f = a.closest('footer'); h = Math.round(h); if (!f) { f = a; while (f.parentElement && f.parentElement !== document.body) f = f.parentElement; } if (f === document.body || f === document.documentElement) return; if (padEl && padEl !== f) unreserve(); if (!padEl) { if (!h) return; padEl = f; padCur = 0; padInline = f.style.getPropertyValue('padding-bottom'); padPrio = f.style.getPropertyPriority('padding-bottom'); padBase = parseFloat(getComputedStyle(f).paddingBottom) || 0; } if (padCur === h) return; padCur = h; if (h) f.style.setProperty('padding-bottom', (padBase + h) + 'px', 'important'); else unreserve(); } function frame() { var a = badge(), r, H = innerHeight, Wd = innerWidth, L = [], B = [], S = 0, bar = 0, hit = [], inC, ch, i, j, el, b, cs, blocked = false; raf = 0; if (!a) return; r = a.getBoundingClientRect(); for (i = 0; i < W.length; i++) { el = W[i]; if (!el.isConnected) continue; cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) { put(el, 0); continue; } b = el.getBoundingClientRect(); if (b.width > Wd * 0.85) { put(el, 0); if (b.height >= 20 && b.height <= 200 && b.bottom >= H - 6 && b.top >= H * 0.5) bar = Math.max(bar, H - b.top); continue; } if (b.width < 24 || b.height < 24 || b.bottom + (el.__flS || 0) < H * 0.5) { put(el, 0); continue; } if (b.height >= 200) { put(el, 0); B.push(b); continue; } L.push({ el: el, l: b.left, r: b.right, b: b.bottom + (el.__flS || 0) }); } reserve(a, bar); r = a.getBoundingClientRect(); for (i = 0; i < B.length; i++) { if (B[i].right > r.left && B[i].left < r.right && B[i].bottom > r.top && B[i].top < r.bottom) blocked = true; } if (!blocked && r.width > 0 && r.bottom > 0 && r.top < H) { for (i = 0; i < L.length; i++) { if (L[i].r > r.left - 4 && L[i].l < r.right + 4) { hit.push(L[i]); S = Math.max(S, L[i].b - (r.top - GAP)); } } if (S > H * 0.6) S = 0; if (S > 0) { inC = hit.slice(); do { ch = false; for (i = 0; i < L.length; i++) { if (inC.indexOf(L[i]) >= 0) continue; for (j = 0; j < inC.length; j++) { if (L[i].r > inC[j].l - 4 && L[i].l < inC[j].r + 4) { inC.push(L[i]); ch = true; break; } } } } while (ch); hit = inC; } } for (i = 0; i < L.length; i++) put(L[i].el, S > 0 && hit.indexOf(L[i]) >= 0 ? S : 0); } function req() { if (!raf) raf = requestAnimationFrame(frame); } function init() { try { scan(); frame(); } catch (e) { return; } addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { unreserve(); scan(); req(); }); setInterval(function () { if (!document.hidden) req(); }, 500); setInterval(function () { if (!document.hidden) { scan(); req(); } }, 4000); if (window.MutationObserver && document.body) { new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(function () { scan(); req(); }, 300); }).observe(document.body, { childList: true }); } } if (document.readyState === 'complete') init(); else addEventListener('load', init); })();</script></fl-credit-group></span>
+      <span data-cookies-caja><a href="/politicas.html#cookies" data-cookies>Cookies</a></span>
     </div>
   </div>
 </footer>
-<a href="${esc(o.wa || WA_GENERAL)}" class="wa-float" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">${ICONO_WA.replace('width="18" height="18"', 'width="28" height="28"')}</a>
+<a ${o.waFlotante ? waAttrs("FLOTANTE", o.waFlotante) : waAttrs("FLOTANTE")} class="wa-float" aria-label="Escríbenos por WhatsApp">${ICONO_WA.replace('width="18" height="18"', 'width="28" height="28"')}</a>
+<script src="/js/config.js" defer></script>
+<script src="/js/medicion.js" defer></script>
+<script src="/js/whatsapp.js" defer></script>
 <script>
 (function(){
+  /* Talla elegida en la ficha: va en el mensaje de WhatsApp */
+  document.querySelectorAll(".pg-talla").forEach(function(b){b.addEventListener("click",function(){
+    document.querySelectorAll(".pg-talla").forEach(function(x){x.classList.toggle("is-active",x===b);x.setAttribute("aria-pressed",x===b?"true":"false")});
+    document.querySelectorAll("[data-wa-producto]").forEach(function(a){a.setAttribute("data-wa-talla",b.getAttribute("data-talla"))});
+  })});
+  /* Ver una camiseta = evento view_item (solo se envía si la persona aceptó la medición) */
+  var vi=document.body.getAttribute("data-producto");
+  if(vi)document.addEventListener("DOMContentLoaded",function(){try{var d=JSON.parse(vi);
+    if(window.AYM_MEDIR)window.AYM_MEDIR.evento("view_item",{valor:d.price,items:[d]});}catch(e){}});
   var b=document.getElementById("pg-tema");
   if(b)b.addEventListener("click",function(){var r=document.documentElement,t=r.getAttribute("data-theme")==="dark"?"light":"dark";r.setAttribute("data-theme",t);try{localStorage.setItem("aym-theme",t)}catch(e){}});
   var f=document.getElementById("pg-foto");
@@ -442,7 +465,7 @@ function tarjeta(p, conColeccion) {
   const etiqueta = conColeccion && p.coleccion ? "Colección " + COLECCIONES[p.coleccion].nombre + " · " + horma(p) : horma(p);
   return '<article class="product pg-card' + (p.disponible ? "" : " is-soldout") + '">' +
     '<a class="product-media" href="' + p.url + '" tabindex="-1" aria-hidden="true">' +
-      '<img src="/' + esc(encodeURI(p.fotos[0])) + '" alt="' + esc(etiquetaProducto(p)) + '" loading="lazy" width="260" height="288">' +
+      '<img src="/' + esc(encodeURI(p.fotos[0])) + '" alt="' + esc(altFoto(p)) + '" loading="lazy" decoding="async" width="260" height="288">' +
     "</a>" +
     '<span class="tag' + (p.disponible ? " tag-live" : "") + '">' + (p.disponible ? "Disponible" : "Agotado") + "</span>" +
     '<h3 class="product-name"><a href="' + p.url + '">' + esc(p.nombre) + "</a></h3>" +
@@ -525,7 +548,12 @@ for (const p of CATALOGO) {
     const urlPag = SITIO + p.url;
     const ubicacion = col ? "Colección " + col.nombre : "Esenciales";
     const titulo = etiquetaProducto(p) + " · " + ubicacion + " | " + MARCA;
-    const descripcion = recortar(p.desc || p.descLarga, 118) + " " + pesos(p.precio) + " · Envíos a toda Colombia.";
+    /* Única por camiseta, con lo que la gente busca: "camisetas oversized
+       estampadas", "camisetas de animales Colombia", "camisetas con causa". */
+    const clave = p.espacio === "esenciales" ? "Camiseta básica de algodón"
+      : p.fit === "oversized" ? "Camiseta oversized estampada" : "Camiseta estampada de animales";
+    const cola = " " + pesos(p.precio) + ". Camiseta con causa, envíos a toda Colombia.";
+    const descripcion = recortar(clave + " " + p.nombre + ": " + plano(p.desc || p.descLarga), 158 - cola.length) + cola;
     const coloresTxt = p.colores.map((c) => c.nombre);
     const migas = [{ nombre: "Inicio", url: "/" }, { nombre: "Camisetas", url: "/camisetas/" }]
       .concat(col ? [{ nombre: "Colección " + col.nombre, url: col.ruta }] : [{ nombre: "Esenciales", url: "/esenciales/" }])
@@ -534,10 +562,10 @@ for (const p of CATALOGO) {
     // Fotos con su color (para el texto alternativo)
     const fotosAlt = [];
     const vistas = new Set();
-    const altBase = etiquetaProducto(p) + " de " + MARCA;
+    const altBase = altFoto(p);
     for (const f of p.fotos) {
       const c = p.colores.find((c) => c.fotos.includes(f));
-      if (!vistas.has(f)) { vistas.add(f); fotosAlt.push({ f, alt: altBase + (c ? " en color " + c.nombre : "") }); }
+      if (!vistas.has(f)) { vistas.add(f); fotosAlt.push({ f, alt: altFoto(p, c ? c.nombre : "") }); }
     }
     const mini = fotosAlt.length > 1
       ? '<div class="pg-miniaturas">' + fotosAlt.slice(0, 16).map((x, i) =>
@@ -549,7 +577,15 @@ for (const p of CATALOGO) {
       .sort((a, b) => (a.fit === p.fit ? 0 : 1) - (b.fit === p.fit ? 0 : 1)).slice(0, 4);
     const otras = relacionadas.length ? relacionadas : CATALOGO.filter((x) => x !== p).slice(0, 4);
 
-    const waTxt = "¡Hola A&M Universe! 🐱 Quiero la " + etiquetaProducto(p).replace(/^Camiseta/, "camiseta") + " (" + pesos(p.precio) + "). ¿Me ayudas con la talla y el envío? " + urlPag;
+    const waDatos = { producto: p.nombre, fit: horma(p) === "Esencial" ? "Esenciales" : horma(p), valor: p.precio, agotada: p.disponible ? "" : "1" };
+    const libres = tallasLibres(p);
+    const tallasBtns = p.disponible && libres.length
+      ? '<div class="pg-tallas" role="group" aria-label="Elige tu talla"><span class="pg-tallas-label">Tu talla:</span>' +
+        TALLAS_TXT.map((t) => p.agotadas.includes(t)
+          ? '<button type="button" class="size-pill is-agotada" disabled aria-label="' + esc(t) + ', agotada">' + esc(t) + "</button>"
+          : '<button type="button" class="size-pill pg-talla" data-talla="' + esc(t) + '" aria-pressed="false">' + esc(t) + "</button>").join("") +
+        ' <a class="link-guia-pg" href="#tallas">Guía de tallas</a></div>'
+      : "";
     const claveTallas = p.fit === "oversized" ? "oversized" : "regular";
 
     const ldProducto = {
@@ -605,11 +641,12 @@ for (const p of CATALOGO) {
         ${coloresTxt.length ? `<div><dt>Colores</dt><dd>${esc(coloresTxt.join(" · "))}</dd></div>` : ""}
         <div><dt>Envío</dt><dd>A toda Colombia</dd></div>
       </dl>
+      ${tallasBtns}
       <div class="pg-cta">
         ${p.disponible
           ? `<a class="btn btn-primary btn-lg" href="${esc(enlaceTienda(p))}">Elegir talla y comprar</a>`
           : `<span class="btn btn-ghost btn-lg" aria-disabled="true">Agotada por ahora</span>`}
-        <a class="btn btn-whatsapp btn-lg" href="${esc(waEnlace(waTxt))}" target="_blank" rel="noopener">${ICONO_WA} ${p.disponible ? "Pedir por WhatsApp" : "Avísenme cuando vuelva"}</a>
+        <a class="btn btn-whatsapp btn-lg" ${waAttrs("PRODUCTO", waDatos)}>${ICONO_WA} ${p.disponible ? "Pedir por WhatsApp" : "Avísenme cuando vuelva"}</a>
       </div>
       ${CONFIANZA}
     </div>
@@ -639,7 +676,8 @@ for (const p of CATALOGO) {
       tituloOg: etiquetaProducto(p) + " · " + MARCA,
       imagen: p.fotos[0], imagenAlt: altBase, precargar: p.fotos[0],
       tipoOg: "product", precio: p.precio, disponible: p.disponible,
-      migas, jsonld: [ldProducto], cuerpo, wa: waEnlace(waTxt)
+      migas, jsonld: [ldProducto], cuerpo, waFlotante: waDatos,
+      producto: { item_id: p.id, item_name: p.nombre, item_brand: MARCA, item_category: col ? col.nombre : "Esenciales", item_variant: horma(p), price: p.precio, quantity: 1 }
     }), { imagenes: fotosAlt.map((x) => ({ loc: abs(x.f), titulo: x.alt })), prioridad: "0.8", tipo: "producto" });
   });
 }
@@ -690,7 +728,7 @@ seguro("Colección Océano", () => {
 </div></section>`;
   agregar(r, pagina({
     ruta: r, titulo: "Colección Océano · Camisetas estampadas de animales marinos | " + MARCA,
-    descripcion: recortar("Camisetas estampadas de ballenas, orcas, tiburones, mantarrayas y la vida del océano. " + lista.length + " diseños en Regular fit y Oversized, 100% algodón. Envíos a toda Colombia.", 158),
+    descripcion: recortar("Camisetas de animales marinos: ballenas, orcas, tiburones y mantarrayas. " + lista.length + " diseños regular y oversized estampados, con causa. Envíos a toda Colombia.", 158),
     imagen: (lista[0] || {}).fotos ? lista[0].fotos[0] : "", imagenAlt: "Colección Océano de " + MARCA,
     migas: [{ nombre: "Inicio", url: "/" }, { nombre: "Camisetas", url: "/camisetas/" }, { nombre: "Colección Océano", url: r }],
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Colección Océano", url: SITIO + r, isPartOf: { "@id": WEB_ID }, about: "Camisetas estampadas inspiradas en el océano y los animales marinos", mainEntity: listaLD("Camisetas de la colección Océano", lista) }],
@@ -735,7 +773,7 @@ seguro("Colección Felina", () => {
 </div></section>`;
   agregar(r, pagina({
     ruta: r, titulo: "Colección Felina · Camisetas estampadas de gatos y felinos | " + MARCA,
-    descripcion: recortar("Camisetas estampadas de gatos, leones, jaguares y tigres. " + lista.length + " diseños en Regular fit y Oversized, hechos en Calarcá, Quindío. Envíos a toda Colombia.", 158),
+    descripcion: recortar("Camisetas de felinos: gatos, leones, jaguares y tigres. " + lista.length + " diseños regular y oversized estampados, con causa. Envíos a toda Colombia.", 158),
     imagen: lista[0] ? lista[0].fotos[0] : "", imagenAlt: "Colección Felina de " + MARCA,
     migas: [{ nombre: "Inicio", url: "/" }, { nombre: "Camisetas", url: "/camisetas/" }, { nombre: "Colección Felina", url: r }],
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Colección Felina", url: SITIO + r, isPartOf: { "@id": WEB_ID }, about: "Camisetas estampadas inspiradas en gatos y grandes felinos", mainEntity: listaLD("Camisetas de la colección Felina", lista) }],
@@ -754,12 +792,12 @@ seguro("Esenciales", () => {
   ${lista.length ? `<p class="pg-lead-sec">Desde ${pesos(Math.min(...lista.map((p) => p.precio)))}. Envíos a toda Colombia.</p>` : ""}
 </div></section>
 <section class="section pg-seccion"><div class="container">
-  ${lista.length ? rejilla(lista) : `<p>Muy pronto, nuevos básicos. <a href="${esc(WA_GENERAL)}">Escríbenos</a> y te avisamos.</p>`}
+  ${lista.length ? rejilla(lista) : `<p>Muy pronto, nuevos básicos. <a ${waAttrs("ESENCIALES")}>Escríbenos</a> y te avisamos.</p>`}
   <p class="pg-mas"><a class="btn btn-primary" href="/#esenciales">Comprar en la tienda</a></p>
 </div></section>`;
   agregar(r, pagina({
-    ruta: r, titulo: "Esenciales · Camisetas básicas en algodón | " + MARCA,
-    descripcion: recortar("Camisetas básicas Esenciales de " + MARCA + ": algodón suave, colores que combinan con todo" + (lista.length ? ", desde " + pesos(Math.min(...lista.map((p) => p.precio))) : "") + ". Envíos a toda Colombia.", 158),
+    ruta: r, titulo: "Esenciales · Camisetas básicas de algodón en Colombia | " + MARCA,
+    descripcion: recortar("Camisetas básicas Esenciales de " + MARCA + ": algodón suave, colores que combinan con todo" + (lista.length ? ", desde " + pesos(Math.min(...lista.map((p) => p.precio))) : "") + ". Camisetas con causa, envíos a toda Colombia.", 158),
     imagen: lista[0] ? lista[0].fotos[0] : "", imagenAlt: "Esenciales de " + MARCA,
     migas: [{ nombre: "Inicio", url: "/" }, { nombre: "Camisetas", url: "/camisetas/" }, { nombre: "Esenciales", url: r }],
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Esenciales", url: SITIO + r, isPartOf: { "@id": WEB_ID }, mainEntity: listaLD("Camisetas básicas Esenciales", lista) }],
@@ -789,8 +827,8 @@ seguro("Catálogo completo", () => {
   ${grupos.map((g) => bloqueCamisetas(g[1], g[0], g[2])).join("")}
 </div></section>`;
   agregar(r, pagina({
-    ruta: r, titulo: "Camisetas estampadas de animales con propósito | " + MARCA + " Colombia",
-    descripcion: recortar(CATALOGO.length + " camisetas estampadas de animales: colecciones Océano y Felina en Regular fit y Oversized, y básicos Esenciales" + (P_MIN ? ", desde " + pesos(P_MIN) : "") + ". Hechas en " + LUGAR + ". Envíos a toda Colombia.", 158),
+    ruta: r, titulo: "Camisetas de animales en Colombia: estampadas y oversized | " + MARCA,
+    descripcion: recortar(CATALOGO.length + " camisetas de animales con causa: Océano, Felina y Esenciales, regular y oversized estampadas" + (P_MIN ? ", desde " + pesos(P_MIN) : "") + ". Envíos a toda Colombia.", 158),
     imagen: CATALOGO[0] ? CATALOGO[0].fotos[0] : "", imagenAlt: "Camisetas de " + MARCA,
     migas: [{ nombre: "Inicio", url: "/" }, { nombre: "Camisetas", url: r }],
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Camisetas " + MARCA, url: SITIO + r, isPartOf: { "@id": WEB_ID }, mainEntity: listaLD("Todas las camisetas de " + MARCA, CATALOGO) }],
@@ -820,7 +858,7 @@ seguro("Página de preguntas", () => {
 <section class="pg-hero"><div class="container">
   <p class="eyebrow">${esc(T("faq", "eyebrow_es") || "Preguntas frecuentes")}</p>
   <h1 class="pg-titulo">Preguntas frecuentes sobre ${MARCA}</h1>
-  <p class="pg-lead">Envíos, tallas, pagos, cambios y cómo cada compra ayuda a los animales. ¿No encuentras tu respuesta? <a href="${esc(WA_GENERAL)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+  <p class="pg-lead">Envíos, tallas, pagos, cambios y cómo cada compra ayuda a los animales. ¿No encuentras tu respuesta? <a ${waAttrs("FAQ")}>Escríbenos por WhatsApp</a>.</p>
 </div></section>
 <section class="section pg-seccion"><div class="container pg-prosa">
   ${FAQ.map((q) => `<div class="pg-faq"><h2>${esc(q.q)}</h2><p>${esc(q.a)}</p></div>`).join("")}
@@ -855,7 +893,7 @@ seguro("Guía de tallas", () => {
     <li>El truco más fácil: mide una camiseta que te quede bien y compárala con la tabla.</li>
     <li>Si te gusta el look amplio y relajado, elige <strong>Oversized</strong> en tu talla habitual.</li>
   </ul>
-  <p>¿Dudas? <a href="${esc(WA_GENERAL)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y te asesoramos.</p>
+  <p>¿Dudas? <a ${waAttrs("GUIA")}>Escríbenos por WhatsApp</a> y te asesoramos.</p>
   <p class="pg-mas"><a class="btn btn-primary" href="/camisetas/">Ver camisetas</a></p>
 </div></section>`;
   agregar(r, pagina({
@@ -890,7 +928,7 @@ seguro("Cómo comprar", () => {
   <h2>Cambios</h2>
   <p>Si la talla no te queda, te ayudamos con el cambio.${cambio ? " Plazo para solicitarlo: " + esc(cambio) + "." : ""} Todos los detalles están en <a href="/politicas.html">políticas y términos</a>.</p>
   <h2>Contacto</h2>
-  <p>WhatsApp: <a href="${esc(WA_GENERAL)}" target="_blank" rel="noopener">${WA_VISIBLE}</a>${CORREO ? ` · Correo: <a href="mailto:${esc(CORREO)}">${esc(CORREO)}</a>` : ""} · ${LUGAR}, Colombia.</p>
+  <p>WhatsApp: <a ${waAttrs("CONTACTO")}>${WA_VISIBLE}</a>${CORREO ? ` · Correo: <a href="mailto:${esc(CORREO)}">${esc(CORREO)}</a>` : ""} · ${LUGAR}, Colombia.</p>
   <p class="pg-mas"><a class="btn btn-primary" href="/camisetas/">Ver camisetas</a></p>
 </div></section>`;
   agregar(r, pagina({
@@ -928,13 +966,13 @@ seguro("Nosotros", () => {
     <li><strong>Dónde:</strong> ${LUGAR}, Colombia. Envíos a todo el país.</li>
     <li><strong>Pagos:</strong> ${esc(listaHumana(METODOS_PAGO))}.</li>
     <li><strong>Causa:</strong> un porcentaje de cada venta va a fundaciones y a los animales de la calle.</li>
-    <li><strong>Contacto:</strong> WhatsApp <a href="${esc(WA_GENERAL)}" target="_blank" rel="noopener">${WA_VISIBLE}</a>${CORREO ? ` · <a href="mailto:${esc(CORREO)}">${esc(CORREO)}</a>` : ""}.</li>
+    <li><strong>Contacto:</strong> WhatsApp <a ${waAttrs("CONTACTO")}>${WA_VISIBLE}</a>${CORREO ? ` · <a href="mailto:${esc(CORREO)}">${esc(CORREO)}</a>` : ""}.</li>
   </ul>
   <p class="pg-mas"><a class="btn btn-primary" href="/camisetas/">Ver camisetas</a></p>
 </div></section>`;
   agregar(r, pagina({
     ruta: r, titulo: "Nosotros · Marca de camisetas con propósito en " + LUGAR + " | " + MARCA,
-    descripcion: MARCA + " es una marca colombiana de camisetas estampadas de animales, con sede en " + LUGAR + ". Diseño con propósito: parte de cada venta ayuda a los animales de la calle.",
+    descripcion: recortar(MARCA + " es una marca colombiana de camisetas de animales con causa, de " + LUGAR + ". Parte de cada venta ayuda a los animales de la calle.", 158),
     migas: [{ nombre: "Inicio", url: "/" }, { nombre: "Nosotros", url: r }],
     jsonld: [{ "@context": "https://schema.org", "@type": "AboutPage", name: "Sobre " + MARCA, url: SITIO + r, isPartOf: { "@id": WEB_ID }, about: { "@id": ORG_ID } }],
     cuerpo
@@ -984,7 +1022,7 @@ function datosEstructuradosBase() {
 
 function tarjetaPortada(p) {
   return '<article class="product' + (p.disponible ? "" : " is-soldout") + '">' +
-    '<a class="product-media" href="' + p.url + '"><img src="' + esc(encodeURI(p.fotos[0])) + '" alt="' + esc(etiquetaProducto(p)) + '" loading="lazy" width="260" height="288"></a>' +
+    '<a class="product-media" href="' + p.url + '"><img src="' + esc(encodeURI(p.fotos[0])) + '" alt="' + esc(altFoto(p)) + '" loading="lazy" decoding="async" width="260" height="288"></a>' +
     '<span class="tag' + (p.disponible ? " tag-live" : "") + '">' + (p.disponible ? "Disponible" : "Agotado") + "</span>" +
     '<h3 class="product-name"><a href="' + p.url + '">' + esc(p.nombre) + "</a></h3>" +
     '<p class="product-desc">' + esc(recortar(p.desc, 140)) + "</p>" +
@@ -1016,9 +1054,26 @@ function portada(html) {
     const grids = p.espacio === "esenciales" ? ["esenciales-grid"] : [p.coleccion + "-" + p.fit + "-grid"];
     for (const g of grids) (porGrid[g] = porGrid[g] || []).push(p);
   }
+  /* Destacadas de la portada: mismo criterio que js/shop.js (elegirDestacadas) */
+  porGrid["destacadas-grid"] = (() => {
+    const filas = ARCHIVOS.map((a) => CATALOGO.filter((p) => p.espacio === a.espacio && p.disponible));
+    const out = [];
+    for (let i = 0; out.length < 8; i++) {
+      let algo = false;
+      for (const f of filas) if (f[i] && out.length < 8) { out.push(f[i]); algo = true; }
+      if (!algo) break;
+    }
+    return out;
+  })();
   for (const [g, lista] of Object.entries(porGrid)) {
     const re = new RegExp('(<div class="shop-grid" id="' + g + '">)(</div>)');
     if (re.test(html)) html = html.replace(re, (m, a, b) => a + lista.map(tarjetaPortada).join("") + b);
+  }
+  /* "Camisetas desde $X" ya escrito (sin esperar a JavaScript) */
+  const disponibles = CATALOGO.filter((p) => p.disponible).map((p) => p.precio).filter(Boolean);
+  if (disponibles.length) {
+    html = html.replace(/<p class="hero-desde" id="hero-desde" data-pendiente>Camisetas desde <strong class="hero-desde-n">[^<]*<\/strong>/,
+      '<p class="hero-desde" id="hero-desde">Camisetas desde <strong class="hero-desde-n">' + pesos(Math.min(...disponibles)) + "</strong>");
   }
   // Redes en el pie (sin esperar a JavaScript)
   return html;
@@ -1145,6 +1200,67 @@ function llms(completo) {
 }
 
 /* =========================================================
+   8b. Fotos livianas (srcset)
+   Las dueñas suben fotos de hasta 1600 px. En una tarjeta se ven
+   a ~260 px: aquí se crean copias de 480 y 900 px en WebP, SOLO
+   en la copia publicada (img/w480/…, img/w900/…); los originales
+   no se tocan. data/imagenes.json dice cuáles existen, y con eso
+   js/shop.js y las páginas generadas ponen srcset. Si sharp no
+   está instalado, se publica igual con las fotos originales.
+   ========================================================= */
+const ANCHOS = [160, 480, 640, 900];
+async function fotosLivianas() {
+  let sharp;
+  try { sharp = require("sharp"); } catch (e) { avisar("sharp no está instalado: se publican las fotos originales"); return {}; }
+  const todas = new Set();
+  for (const a of ARCHIVOS) {
+    const data = leerJSON(a.archivo);
+    const lista = data && Array.isArray(data.productos) ? data.productos : (Array.isArray(data) ? data : []);
+    for (const p of lista) {
+      if (!p || typeof p !== "object") continue;
+      fotosLista(p.imagen, p.galeria).forEach((f) => todas.add(f));
+      (Array.isArray(p.colores) ? p.colores : []).forEach((c) => c && fotosLista(c.imagen, c.galeria).forEach((f) => todas.add(f)));
+    }
+  }
+  const mapa = {};
+  let hechas = 0;
+  for (const f of todas) {
+    if (!/\.(webp|jpe?g|png)$/i.test(f)) continue;
+    try {
+      const meta = await sharp(path.join(RAIZ, f)).metadata();
+      const ancho = meta.width || 0;
+      const anchos = ANCHOS.filter((w) => ancho > w * 1.15);
+      if (anchos[0] !== 160) continue; // foto ya pequeña: se usa tal cual
+      if (!anchos.length) continue;
+      for (const w of anchos) {
+        const destino = path.join(SALIDA, "img", "w" + w, f.replace(/\.[a-z0-9]+$/i, ".webp"));
+        fs.mkdirSync(path.dirname(destino), { recursive: true });
+        await sharp(path.join(RAIZ, f)).rotate().resize({ width: w }).webp({ quality: w <= 160 ? 70 : w <= 480 ? 72 : 76 }).toFile(destino);
+        hechas++;
+      }
+      mapa[f] = [ancho].concat(anchos);
+    } catch (e) { avisar("Foto liviana de " + f, e); }
+  }
+  escribir("data/imagenes.json", JSON.stringify(mapa));
+  console.log("Fotos livianas: " + hechas + " copias de " + Object.keys(mapa).length + " fotos");
+  return mapa;
+}
+/* Agrega srcset/sizes a las <img> de catálogo en un HTML ya escrito */
+function conSrcset(html, mapa) {
+  return html.replace(/<img\b([^>]*?)\bsrc="\/?([^"]+)"([^>]*)>/g, (todo, antes, src, despues) => {
+    if (/\bsrcset=/.test(todo)) return todo;
+    let f; try { f = decodeURI(src); } catch (e) { f = src; }
+    const info = mapa[f];
+    if (!info) return todo;
+    const grande = /id="pg-foto"/.test(todo);
+    const set = info.slice(1).map((w) => "/" + encodeURI("img/w" + w + "/" + f.replace(/\.[a-z0-9]+$/i, ".webp")) + " " + w + "w")
+      .concat(["/" + encodeURI(f) + " " + info[0] + "w"]).join(", ");
+    const sizes = grande ? "(max-width: 860px) 100vw, 560px" : /width="72"/.test(todo) ? "72px" : "(max-width: 480px) 75vw, (max-width: 980px) 38vw, 230px";
+    return "<img" + antes + 'src="/' + src.replace(/^\//, "") + '" srcset="' + esc(set) + '" sizes="' + sizes + '"' + despues + ">";
+  });
+}
+
+/* =========================================================
    9. Publicar todo
    ========================================================= */
 function escribir(rel, contenido) {
@@ -1159,11 +1275,17 @@ function fechaGit(...archivos) {
   } catch (e) { return ""; }
 }
 
-function principal() {
+async function principal() {
   const inicio = Date.now();
   // La copia es lo único imprescindible: sin ella no hay sitio.
   fs.rmSync(SALIDA, { recursive: true, force: true });
   copiar(RAIZ, SALIDA, 0);
+  /* De la carpeta interna herramientas/ solo se publica el generador de
+     enlaces con campaña (para el equipo; noindex, fuera del sitemap y del menú) */
+  seguro("Generador de enlaces UTM", () => {
+    fs.mkdirSync(path.join(SALIDA, "herramientas"), { recursive: true });
+    fs.copyFileSync(path.join(RAIZ, "herramientas", "utm.html"), path.join(SALIDA, "herramientas", "utm.html"));
+  });
   console.log("Copia del sitio lista en " + path.relative(RAIZ, SALIDA));
 
   seguro("Portada", () => escribir("index.html", portada(fs.readFileSync(path.join(SALIDA, "index.html"), "utf8"))));
@@ -1234,13 +1356,25 @@ function principal() {
     }
   });
 
+  /* Al final: fotos livianas y srcset en las páginas ya escritas */
+  try {
+    const mapa = await fotosLivianas();
+    if (Object.keys(mapa).length) {
+      for (const rel of ["index.html"].concat(PAGINAS.map((pg) => pg.ruta.replace(/^\//, "") + "index.html"))) {
+        seguro("srcset en " + rel, () => {
+          const f = path.join(SALIDA, rel);
+          fs.writeFileSync(f, conSrcset(fs.readFileSync(f, "utf8"), mapa));
+        });
+      }
+    }
+  } catch (e) { avisar("Fotos livianas", e); }
+
   console.log("\n" + CATALOGO.length + " camisetas · " + PAGINAS.length + " páginas generadas · " + ((Date.now() - inicio) / 1000).toFixed(1) + " s");
   if (avisos.length) console.log(avisos.length + " aviso(s); el sitio se publica igual.");
 }
 
-try { principal(); }
-catch (e) {
+principal().catch((e) => {
   // Solo llega aquí si falló la copia del sitio: eso sí debe detener la publicación.
   console.error("::error::No se pudo preparar el sitio: " + (e && e.stack ? e.stack : e));
   process.exit(1);
-}
+});

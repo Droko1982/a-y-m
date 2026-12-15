@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var WA_NUMBER = "573215799683";
+  /* El número de WhatsApp y el mensaje salen de js/whatsapp.js (buildWhatsAppLink) */
   /* Pago en línea con Wompi (panel → Pagos). Apagado hasta que las dueñas
      tengan su cuenta y el servidor de pagos (cloudflare/pagos.js) esté listo:
      mientras tanto el carrito queda igual, solo con WhatsApp. */
@@ -58,7 +58,13 @@
     add: function (id, fit, size, color) { add(id, fit, size, color); },
     open: function () { open(); },
     price: function (id, fit) { return price(id, FITS.indexOf(fit) >= 0 ? fit : fitDe(id)); },
-    fmt: function (n) { return fmt(n); }
+    fmt: function (n) { return fmt(n); },
+    /* Resumen del pedido para el mensaje de WhatsApp y la medición */
+    pedido: function () { return pedido(); },
+    /* ¿Se puede enviar ya? (no falta ningún color ni hay tallas agotadas) */
+    listo: function () { return cart.length > 0 && pintarAviso(false); },
+    /* Métodos de pago que llenaron en el panel (para las señales de confianza) */
+    metodosPago: function () { return METODOS.slice(); }
   };
   /* Escapa también comillas: ids y colores los escriben las dueñas ("Don't") y
      van dentro de atributos data-*. */
@@ -110,7 +116,17 @@
     } catch (e) { return Promise.resolve(null); }
   }
 
+  /* Formas de pago que se muestran junto al botón de compra (panel → Pagos) */
+  var METODOS = ["Nequi", "Daviplata", "Bre-B", "transferencia", "contra entrega"];
   function applyPagos(p) {
+    if (p && typeof p === "object") {
+      var m = [];
+      if (limpio(p.nequi)) m.push("Nequi");
+      if (limpio(p.daviplata)) m.push("Daviplata");
+      if (limpio(p.breb)) m.push("Bre-B");
+      m.push("transferencia", "contra entrega");
+      METODOS = m;
+    }
     var api = p && typeof p.wompi_api === "string" ? p.wompi_api.trim().replace(/\/+$/, "") : "";
     WOMPI.activo = !!(p && p.wompi_activo === true && /^https?:\/\/[^\s]+$/.test(api));
     WOMPI.api = WOMPI.activo ? api : "";
@@ -189,15 +205,16 @@
     }
     return key;
   }
-  /* Foto del color elegido (para la miniatura del carrito). */
+  /* Foto del color elegido (para la miniatura del carrito): la copia pequeña
+     (img/w160/…) si el generador la creó, para no bajar la foto entera. */
   function getColorImg(id, key) {
-    var p = PRODUCTS[id];
+    var p = PRODUCTS[id], src = p && p.img ? p.img : IMG_DEFECTO;
     if (p && Array.isArray(p.colores) && key) {
       for (var i = 0; i < p.colores.length; i++) {
-        if (p.colores[i].nombre_es === key && p.colores[i].img) return p.colores[i].img;
+        if (p.colores[i].nombre_es === key && p.colores[i].img) { src = p.colores[i].img; break; }
       }
     }
-    return p && p.img ? p.img : IMG_DEFECTO;
+    return window.AYM_FOTO_CHICA ? window.AYM_FOTO_CHICA(src) : src;
   }
 
   /* ---------- Color en el carrito ----------
@@ -269,9 +286,98 @@
     if (tallaAgotada({ id: id, size: size })) return;
     color = color || "";
     var it = find(id, fit, size, color); if (it) it.qty++; else { it = { id: id, fit: fit, size: size, color: color, qty: 1 }; cart.push(it); }
-    save(); render(); open();
-    /* Si falta el color, el selector queda a la vista para elegirlo ya */
-    if (faltaColor(it)) mostrarEditor(lineaDe(it));
+    save(); render();
+    medir("add_to_cart", { valor: price(id, fit), items: [itemAnalitica({ id: id, fit: fit, size: size, color: color, qty: 1 })] });
+    /* Si falta el color, se abre el carrito con el selector a la vista para
+       elegirlo ya. Si no, un aviso pequeño con el botón para finalizar. */
+    if (faltaColor(it)) { open(); mostrarEditor(lineaDe(it)); }
+    else avisoAgregado(it);
+  }
+
+  /* ---------- Medición (js/medicion.js) ---------- */
+  function medir(nombre, datos) {
+    try { if (window.AYM_MEDIR && typeof window.AYM_MEDIR.evento === "function") window.AYM_MEDIR.evento(nombre, datos); } catch (e) {}
+  }
+  function itemAnalitica(i) {
+    var p = PRODUCTS[i.id] || {};
+    var col = p.espacio === "esenciales" ? "Esenciales" : (p.coleccion === "felina" ? "Felina" : "Océano");
+    return {
+      item_id: String(i.id), item_name: getName(i.id), item_brand: "A&M Universe",
+      item_category: col, item_variant: [etiquetaDe(i), "Talla " + i.size, getColorName(i.id, i.color)].filter(Boolean).join(" / "),
+      price: price(i.id, i.fit), quantity: i.qty
+    };
+  }
+
+  /* ---------- Resumen del pedido ---------- */
+  function pedido() {
+    return {
+      items: cart.map(function (i) {
+        var colName = getColorName(i.id, i.color);
+        return { nombre: getName(i.id), detalle: etiquetaDe(i) + " · Talla " + i.size + (colName ? " · " + colName : ""),
+                 qty: i.qty, subtotal: i.qty * price(i.id, i.fit) };
+      }),
+      total: total(),
+      cantidad: count(),
+      analitica: cart.map(itemAnalitica)
+    };
+  }
+
+  /* ---------- Aviso al agregar ----------
+     Un aviso pequeño abajo, con "Finalizar pedido por WhatsApp" y "Ver
+     carrito", en vez de abrir el carrito encima de la tienda. */
+  var toast = null, toastTimer = null;
+  function construirAviso() {
+    if (toast) return toast;
+    toast = document.createElement("div");
+    toast.className = "add-toast";
+    toast.id = "add-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.hidden = true;
+    toast.innerHTML =
+      '<button type="button" class="add-toast-x" aria-label="Cerrar aviso">×</button>' +
+      '<div class="add-toast-top"><img class="add-toast-img" src="" alt="" width="52" height="58">' +
+        '<p class="add-toast-txt"><strong>✓ Agregada al carrito</strong><span class="add-toast-det"></span></p></div>' +
+      '<div class="add-toast-btns">' +
+        '<a class="btn btn-whatsapp add-toast-wa" data-wa="CARRITO" href="#" target="_blank" rel="noopener">' +
+          '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6z"/></svg>' +
+          '<span>Finalizar pedido por WhatsApp</span></a>' +
+        '<button type="button" class="add-toast-ver">Ver carrito (<span class="add-toast-n">0</span>)</button>' +
+      '</div>';
+    document.body.appendChild(toast);
+    toast.querySelector(".add-toast-x").addEventListener("click", cerrarAviso);
+    toast.querySelector(".add-toast-ver").addEventListener("click", function () { cerrarAviso(); open(); });
+    /* Si algo del carrito falta por confirmar, se abre el carrito en vez de enviar */
+    toast.querySelector(".add-toast-wa").addEventListener("click", function (e) {
+      if (pintarAviso(true)) { setTimeout(cerrarAviso, 300); return; }
+      e.preventDefault(); cerrarAviso(); open(); llevarAlEditor();
+    });
+    /* No se cierra solo mientras la persona lo está usando */
+    toast.addEventListener("mouseenter", function () { clearTimeout(toastTimer); });
+    toast.addEventListener("focusin", function () { clearTimeout(toastTimer); });
+    toast.addEventListener("mouseleave", programarCierre);
+    return toast;
+  }
+  function programarCierre() { clearTimeout(toastTimer); toastTimer = setTimeout(cerrarAviso, 7000); }
+  function cerrarAviso() {
+    clearTimeout(toastTimer);
+    if (!toast || toast.hidden) return;
+    if (toast.contains(document.activeElement)) document.activeElement.blur();
+    toast.classList.remove("show");
+    document.body.classList.remove("toast-open");
+    setTimeout(function () { if (toast && !toast.classList.contains("show")) toast.hidden = true; }, 260);
+  }
+  function avisoAgregado(i) {
+    var t = construirAviso();
+    var colName = getColorName(i.id, i.color);
+    t.querySelector(".add-toast-img").setAttribute("src", getColorImg(i.id, i.color));
+    t.querySelector(".add-toast-det").textContent = getName(i.id) + " · " + etiquetaDe(i) + " · Talla " + i.size + (colName ? " · " + colName : "") + " · " + fmt(price(i.id, i.fit));
+    t.querySelector(".add-toast-n").textContent = count();
+    if (window.AYM_WA) window.AYM_WA.pintar(t);
+    t.hidden = false;
+    document.body.classList.add("toast-open");
+    requestAnimationFrame(function () { t.classList.add("show"); });
+    programarCierre();
   }
   function setQty(id, fit, size, color, q) {
     var it = find(id, fit, size, color); if (!it) return;
@@ -291,30 +397,11 @@
     });
   }
 
+  /* El enlace del carrito lo arma js/whatsapp.js (origen CARRITO): resumen,
+     número de pedido, datos de envío y la referencia de la visita. */
   function checkoutHref() {
-    if (!cart.length) return "https://wa.me/" + WA_NUMBER;
-    var en = lang() === "en", tl = en ? "Size" : "Talla";
-    var lines = cart.map(function (i) {
-      var colName = getColorName(i.id, i.color);
-      return "• " + i.qty + "× " + getName(i.id) + " (" + etiquetaDe(i) + " · " + tl + " " + i.size + (colName ? " · " + colName : "") + ") — " + fmt(i.qty * price(i.id, i.fit));
-    });
-    var n = count(), msg;
-    if (en) {
-      msg = "Hi A&M Universe! 🐱 I'd like to place this order:\n\n" +
-        lines.join("\n") + "\n\n" +
-        n + (n === 1 ? " item" : " items") + " · Products total: " + fmt(total()) + "\n" +
-        "Shipping: to be arranged by city\n\n" +
-        "📦 Shipping details\n" +
-        "Full name: \nPhone: \nCity & state: \nAddress: ";
-    } else {
-      msg = "¡Hola A&M Universe! 🐱 Quiero hacer este pedido:\n\n" +
-        lines.join("\n") + "\n\n" +
-        n + (n === 1 ? " prenda" : " prendas") + " · Total productos: " + fmt(total()) + "\n" +
-        "Envío: a coordinar según tu ciudad\n\n" +
-        "📦 Datos de envío\n" +
-        "Nombre y apellido: \nTeléfono: \nCiudad y departamento: \nDirección: ";
-    }
-    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+    if (window.AYM_WA) return window.AYM_WA.link({ origen: "CARRITO", carrito: pedido() });
+    return "#contacto";
   }
 
   /* Recordar qué botón tenía el foco: render() rehace la lista y, sin esto,
@@ -514,7 +601,18 @@
     var co = document.getElementById("cart-checkout"); if (co) co.setAttribute("href", checkoutHref());
     pintarAviso(false);
     pintarPago();
+    pintarConfianza();
     restauraFoco(foco);
+  }
+
+  /* Formas de pago reales junto al botón de compra */
+  function pintarConfianza() {
+    document.querySelectorAll(".js-metodos-pago").forEach(function (el) {
+      el.textContent = METODOS.length > 1 ? METODOS.slice(0, -1).join(", ") + " o " + METODOS[METODOS.length - 1] : METODOS.join("");
+    });
+    var aporte = Number((window.AYM_CONFIG || {}).APORTE_POR_CAMISETA) || 0;
+    document.querySelectorAll(".js-aporte").forEach(function (el) { el.textContent = fmt(aporte); });
+    document.querySelectorAll(".js-aporte-caja").forEach(function (el) { el.hidden = !aporte; });
   }
 
   /* ---------- Pago en línea (Wompi) ----------
@@ -608,6 +706,7 @@
     var d = document.getElementById("cart-drawer"), s = document.getElementById("cart-scrim");
     if (!d) return;
     focoPrevio = document.activeElement;
+    cerrarAviso();
     d.classList.add("open"); d.setAttribute("aria-hidden", "false");
     /* inert: sin esto, el cajón cerrado deja 11 botones invisibles en el
        recorrido del tabulador, fuera de la pantalla. */
@@ -720,7 +819,7 @@
     });
     var pagar = document.getElementById("cart-pagar");
     if (pagar) pagar.addEventListener("click", pagarEnLinea);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { close(); cerrarAviso(); } });
     render();
     // Cargar precios editables desde el panel y refrescar
     loadConfig(function () { applyFit(); render(); });

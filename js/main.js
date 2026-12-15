@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var WA_NUMBER = "573215799683"; // +57 321 579 9683
+  /* El número y los mensajes de WhatsApp están en js/config.js y js/whatsapp.js */
 
   /* ---------- Traducciones ---------- */
   var I18N = {
@@ -83,6 +83,10 @@
       "hero.sub": "Prendas que cuentan historias. Un proyecto orgánico y diferente que viste tu piel mientras cuida la de los animales y la del planeta.",
       "hero.cta1": "Ver colección Océano",
       "hero.cta2": "Escríbenos por WhatsApp",
+      "hero.h1": "Camisetas estampadas de animales con propósito",
+      "hero.ver": "Ver camisetas",
+      "dest.title": "Lo más nuevo de la tienda",
+      "dest.lead": "Elige tu talla y agrégala al carrito. Pides por WhatsApp y te la enviamos a cualquier ciudad de Colombia.",
       "values.title": "Nuestros valores",
       "value.1.t": "Ayuda animal", "value.1.d": "Un porcentaje de cada venta va a fundaciones y animales de la calle.",
       "value.2.t": "Conciencia", "value.2.d": "Cada colección invita a cuidar el medio ambiente y a los animales.",
@@ -206,6 +210,10 @@
       "hero.sub": "Garments that tell stories. An organic, different project that dresses your skin while caring for animals and the planet.",
       "hero.cta1": "View Ocean collection",
       "hero.cta2": "Message us on WhatsApp",
+      "hero.h1": "Printed animal t-shirts with a purpose",
+      "hero.ver": "See t-shirts",
+      "dest.title": "New in the shop",
+      "dest.lead": "Pick your size and add it to the cart. Order on WhatsApp and we ship anywhere in Colombia.",
       "values.title": "Our values",
       "value.1.t": "Animal aid", "value.1.d": "A share of every sale goes to shelters and street animals.",
       "value.2.t": "Awareness", "value.2.d": "Every collection is an invitation to care for the planet and its animals.",
@@ -290,11 +298,6 @@
     }
   };
 
-  var WA_MSG = {
-    es: "¡Hola A&M Universe! 🐱 Me encantó su propuesta y quiero más información sobre las camisetas.",
-    en: "Hi A&M Universe! 🐱 I love what you do and I'd like more info about your t-shirts."
-  };
-
   var root = document.documentElement;
 
   /* ---------- Idioma ---------- */
@@ -305,7 +308,11 @@
       var key = el.getAttribute("data-i18n");
       if (dict[key] != null) {
         var v = dict[key];
-        if (v.indexOf("<") !== -1) el.innerHTML = v; else el.textContent = v;
+        /* Solo se escribe si cambió: reescribir el mismo texto obliga al
+           navegador a volver a pintarlo, y el título grande (H1) contaba
+           como "contenido nuevo" segundos después de verse (LCP lento). */
+        if (v.indexOf("<") !== -1) { if (el.innerHTML !== v) el.innerHTML = v; }
+        else if (el.textContent !== v) el.textContent = v;
       }
     });
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
@@ -315,7 +322,7 @@
     root.setAttribute("lang", lang);
     var label = document.querySelector(".lang-label");
     if (label) label.textContent = lang.toUpperCase();
-    updateWaLinks(lang);
+    if (window.AYM_WA) window.AYM_WA.pintar();
     document.dispatchEvent(new Event("aym:langchange"));
     try { localStorage.setItem("aym-lang", lang); } catch (e) {}
   }
@@ -325,12 +332,6 @@
     dicts: I18N,
     apply: function () { applyLang(root.getAttribute("lang") === "en" ? "en" : "es"); }
   };
-
-  /* ---------- WhatsApp ---------- */
-  function updateWaLinks(lang) {
-    var href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(WA_MSG[lang] || WA_MSG.es);
-    document.querySelectorAll(".js-wa").forEach(function (a) { a.setAttribute("href", href); });
-  }
 
   /* ---------- Tema ---------- */
   function applyTheme(theme) {
@@ -421,6 +422,31 @@
       nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", closeMenu); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
     }
+
+    /* WhatsApp flotante: se aparta si queda encima de un botón "Agregar", de
+       una talla o de la guía de tallas (pasa en el celular al recorrer las
+       camisetas). Vuelve a aparecer apenas deja de taparlos. */
+    var flot = document.querySelector(".wa-float");
+    var revisando = false;
+    function apartarFlotante() {
+      revisando = false;
+      if (!flot) return;
+      var r = flot.getBoundingClientRect(), m = 10, choca = false;
+      if (!r.width) return;
+      var cosas = document.querySelectorAll(".btn-add, .size-pill, .link-guia, .shop-tab, .add-toast, .hero-cta .btn, .destacadas-mas .btn");
+      for (var i = 0; i < cosas.length && !choca; i++) {
+        var q = cosas[i].getBoundingClientRect();
+        if (!q.width || q.bottom < 0 || q.top > window.innerHeight) continue;
+        if (q.bottom < r.top - m || q.top > r.bottom + m || q.right < r.left - m || q.left > r.right + m) continue;
+        choca = true;
+      }
+      flot.classList.toggle("is-apartado", choca);
+    }
+    function pedirRevision() { if (!revisando) { revisando = true; requestAnimationFrame(apartarFlotante); } }
+    window.addEventListener("scroll", pedirRevision, { passive: true });
+    window.addEventListener("resize", pedirRevision);
+    document.addEventListener("aym:productsrendered", pedirRevision);
+    document.addEventListener("aym:viewchange", function () { setTimeout(pedirRevision, 50); });
 
     // reveal al hacer scroll
     var targets = document.querySelectorAll(

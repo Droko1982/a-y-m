@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A&M Universe | Camisetas estampadas de animales con propósito en Colombia</title>
-    <meta name="description" content="Camisetas estampadas de animales con propósito, hechas en Calarcá, Quindío. Colecciones Océano y Felina en Regular fit y Oversized. Envíos a toda Colombia.">
+    <meta name="description" content="Camisetas estampadas de animales con causa, hechas en Calarcá, Quindío: colecciones Océano y Felina, Regular fit y oversized. Envíos a toda Colombia.">
     <meta name="keywords" content="A&M Universe, AYM Universe, camisetas estampadas Colombia, camisetas de animales, camisetas de gatos, camisetas de felinos, camisetas de animales marinos, camisetas oversized Colombia, camisetas Armenia Quindío, camisetas con propósito, A&M Universe, moda consciente Colombia, camisetas Calarcá Quindío, camisetas animales, marca con causa Colombia, ropa que ayuda animales, camisetas Océano, camisetas reino animal, adopción animales Quindío, moda sostenible Colombia, camisetas envío nacional">
     <meta name="author" content="Dr. Mauricio Rodríguez Herrera">
     <meta name="copyright" content="© Dr. Mauricio Rodríguez Herrera">
@@ -49,10 +49,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="A&M Universe">
 
-    <!-- Fuentes -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lo primero que se pide: la foto de portada.
+         Las fuentes (Inter y Fraunces, servidas desde aquí) NO se precargan a
+         propósito: medido con red y CPU de celular, precargarlas hacía que Chrome
+         esperara a las fuentes antes de pintar (primer pintado 2,7 s en vez de
+         1,2–1,6 s). Mientras llegan se usa un respaldo con sus mismas medidas
+         (ver css/styles.css), así que al cambiar no se mueve nada. -->
+    <link rel="preload" as="image" href="assets/hero/tienda-oceano-1484.webp" type="image/webp" fetchpriority="high"
+          imagesrcset="assets/hero/tienda-oceano-640.webp 640w, assets/hero/tienda-oceano-1000.webp 1000w, assets/hero/tienda-oceano-1484.webp 1484w" imagesizes="100vw">
 
     <link rel="stylesheet" href="css/styles.css">
 
@@ -84,7 +88,6 @@
       "sameAs": []
     }
     </script>
-    <link rel="preload" as="image" href="assets/tee-ocean.svg" type="image/svg+xml">
     <script type="application/ld+json" id="ld-org">
     {
       "@context": "https://schema.org",
@@ -161,7 +164,12 @@
     }
     </script>
     <script>
-      /* Fija la vista inicial antes de pintar (evita parpadeo) */
+      /* Fija la vista y el tema antes de pintar (evita parpadeo) */
+      (function () {
+        var t; try { t = localStorage.getItem("aym-theme"); } catch (e) {}
+        if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
       (function () {
         var ok = ["tienda", "oceano", "proposito", "impacto", "faq", "contacto"];
         var v = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
@@ -201,7 +209,7 @@
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 <span class="cart-count" id="cart-count" hidden>0</span>
             </button>
-            <a href="https://wa.me/573215799683?text=%C2%A1Hola%20A%26M%20Universe!%20%F0%9F%90%B1%20Me%20encant%C3%B3%20su%20propuesta%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20las%20camisetas." class="btn btn-whatsapp header-wa js-wa" target="_blank" rel="noopener">
+            <a data-wa="HEADER" href="#contacto" class="btn btn-whatsapp header-wa" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.4-1.7c-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.5h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 5 9.3a5 5 0 0 0 1 2.7 11.5 11.5 0 0 0 4.5 4 15 15 0 0 0 1.5.5 3.6 3.6 0 0 0 1.7.1c.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>
                 <span data-i18n="cta.write">Escríbenos</span>
             </a>
@@ -214,22 +222,42 @@
 
 <main>
 
-    <!-- Hero -->
-    <section class="hero hero--photo" data-view="tienda">
+    <!-- Hero: la foto es un <img> (no un fondo de CSS) para que el navegador la
+         descubra y la pida de primera: es lo más grande que se ve al entrar. -->
+    <section class="hero hero--photo hero--tienda" data-view="tienda">
+        <img class="hero-foto" src="assets/hero/tienda-oceano-1484.webp"
+             srcset="assets/hero/tienda-oceano-640.webp 640w, assets/hero/tienda-oceano-1000.webp 1000w, assets/hero/tienda-oceano-1484.webp 1484w"
+             sizes="100vw" width="1484" height="1060" fetchpriority="high" decoding="async"
+             alt="Mujer frente al mar con camiseta oversized color arena estampado de orcas Wild Free, colección Océano de A&M Universe">
         <div class="container hero-inner">
             <div class="hero-copy">
                 <p class="eyebrow" data-i18n="hero.eyebrow">Moda con propósito · Calarcá, Quindío</p>
-                <h1 class="hero-title" data-i18n="hero.title">Diseño con propósito.</h1>
+                <h1 class="hero-title" data-i18n="hero.h1">Camisetas estampadas de animales con propósito</h1>
+                <p class="hero-slogan" data-i18n="hero.title">Diseño con propósito.</p>
                 <p class="hero-sub" data-i18n="hero.sub">Prendas que cuentan historias. Un proyecto orgánico y diferente que viste tu piel mientras cuida la de los animales y la del planeta.</p>
+                <!-- El precio lo pone la tienda (y el generador al publicar); el espacio queda reservado para que nada salte -->
+                <p class="hero-desde" id="hero-desde" data-pendiente>Camisetas desde <strong class="hero-desde-n">$0</strong> · Envíos a toda Colombia</p>
                 <div class="hero-cta">
-                    <a href="#oceano" class="btn btn-primary" data-i18n="hero.cta1">Ver colección Océano</a>
-                    <a href="https://wa.me/573215799683?text=%C2%A1Hola%20A%26M%20Universe!%20%F0%9F%90%B1%20Me%20encant%C3%B3%20su%20propuesta%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20las%20camisetas." class="btn btn-ghost js-wa" target="_blank" rel="noopener" data-i18n="hero.cta2">Escríbenos por WhatsApp</a>
+                    <a href="#camisetas" class="btn btn-primary btn-lg" data-i18n="hero.ver">Ver camisetas</a>
+                    <a data-wa="HERO" href="#contacto" class="btn btn-ghost" target="_blank" rel="noopener" data-i18n="hero.cta2">Escríbenos por WhatsApp</a>
                 </div>
             </div>
-            <div class="hero-media">
-                <div class="hero-blob" aria-hidden="true"></div>
-                <img src="assets/tee-ocean.svg" alt="Camiseta A&M Universe — Colección Océano" class="hero-tee" width="260" height="288">
-                <a class="hero-badge" href="#oceano" data-i18n="hero.badge">Colección Océano</a>
+        </div>
+    </section>
+
+    <!-- Camisetas destacadas: lo primero que se ve después de la portada -->
+    <section class="section shop destacadas" id="camisetas" data-view="tienda">
+        <div class="container">
+            <div class="section-head center">
+                <p class="eyebrow" data-i18n="shop.eyebrow">Camisetas</p>
+                <h2 class="section-title" data-i18n="dest.title">Lo más nuevo de la tienda</h2>
+                <p class="section-lead" data-i18n="dest.lead">Elige tu talla y agrégala al carrito. Pides por WhatsApp y te la enviamos a cualquier ciudad de Colombia.</p>
+            </div>
+            <div class="shop-grid" id="destacadas-grid"></div>
+            <div class="destacadas-mas">
+                <a href="#oceano" class="btn btn-ghost" data-i18n="hero.cta1">Ver colección Océano</a>
+                <a href="#felina" class="btn btn-ghost">Ver colección Felina</a>
+                <a href="#esenciales" class="btn btn-ghost">Ver Esenciales</a>
             </div>
         </div>
     </section>
@@ -239,7 +267,7 @@
         <div class="container hero-inner">
             <div class="hero-copy">
                 <p class="eyebrow" data-i18n="oceano.eyebrow">Colección · Disponible</p>
-                <h1 class="hero-title" data-i18n="oceano.title">Océano</h1>
+                <h2 class="hero-title" data-i18n="oceano.title">Océano</h2>
                 <p class="hero-sub" data-i18n="oceano.lead">El mar que nos inspira. Conoce su historia, la vida que lo habita y por qué todavía estamos a tiempo de cuidarlo.</p>
                 <div class="hero-cta">
                     <a href="#oc-camisetas" class="btn btn-primary" data-i18n="oceano.ver">Ver camisetas</a>
@@ -278,6 +306,7 @@
                 <p class="shop-empty" data-i18n="esp.vacio" hidden>Muy pronto, nuevos diseños en este espacio. Escríbenos y te avisamos.</p>
             </div>
             <div class="size-guide" data-tablas="regular,oversized"></div>
+            <p class="shop-ayuda">¿Dudas con tu talla o con un diseño? <a class="link-wa" data-wa="OCEANO" href="#contacto">Escríbenos por WhatsApp →</a></p>
             <p class="shop-note" data-i18n="shop.note">👕 Imágenes de referencia (mockups) — se reemplazan fácilmente cuando lleguen las fotos reales de las camisetas.</p>
         </div>
     </section>
@@ -320,7 +349,7 @@
             </div>
             <div class="collections-grid">
                 <a class="collection-card" href="#oceano">
-                    <div class="cc-media" style="background-image:url('assets/oceano-tortuga.jpg'), url('assets/tienda-oceano.jpeg')">
+                    <div class="cc-media" style="background-image:url('assets/hero/oceano-tortuga-900.webp')">
                         <span class="cc-index" aria-hidden="true"><small data-i18n="coll.index">Colección</small>001</span>
                     </div>
                     <div class="cc-body">
@@ -331,7 +360,7 @@
                     </div>
                 </a>
                 <a class="collection-card" href="#felina">
-                    <div class="cc-media cc-media--felina" style="background-image:url('assets/felina-leopardo-rama.jpg')">
+                    <div class="cc-media cc-media--felina" style="background-image:url('assets/hero/felina-leopardo-rama-1122.webp')">
                         <span class="cc-index" aria-hidden="true"><small data-i18n="coll.index">Colección</small>002</span>
                     </div>
                     <div class="cc-body">
@@ -345,12 +374,28 @@
         </div>
     </section>
 
+    <!-- Reseñas de clientes
+         TODO(reseñas): llenar data/resenas.json SOLO con reseñas REALES de clientes
+         (nombre o iniciales, ciudad, texto, estrellas de 1 a 5, fecha, camiseta).
+         No inventar testimonios: además de engañar, lo prohíbe el Estatuto del
+         Consumidor (Ley 1480 de 2011). Mientras la lista esté vacía, esta
+         sección no se muestra. La pinta js/resenas.js. -->
+    <section class="section resenas" id="resenas" data-view="tienda" hidden>
+        <div class="container">
+            <div class="section-head center">
+                <p class="eyebrow">Reseñas</p>
+                <h2 class="section-title">Lo que dicen quienes ya las usan</h2>
+            </div>
+            <div class="resenas-grid" id="resenas-grid"></div>
+        </div>
+    </section>
+
     <!-- Propósito -->
     <section class="section purpose" id="purpose" data-view="proposito">
         <div class="container">
             <div class="section-head">
                 <p class="eyebrow" data-i18n="purpose.eyebrow">Nuestro propósito</p>
-                <h1 class="section-title" data-i18n="purpose.title">Vestir con conciencia, dejar huella</h1>
+                <h2 class="section-title" data-i18n="purpose.title">Vestir con conciencia, dejar huella</h2>
                 <p class="section-lead" data-i18n="purpose.lead">A&M Universe nace de una idea sencilla: que lo que usas también pueda hacer el bien. Creamos camisetas estampadas que cuentan historias sobre la naturaleza y los animales que amamos, y con cada una ayudamos a quienes más lo necesitan.</p>
             </div>
             <div class="cards-3">
@@ -464,7 +509,7 @@
         <div class="container hero-inner">
             <div class="hero-copy">
                 <p class="eyebrow" data-i18n="fel.eyebrow">Colección 002</p>
-                <h1 class="hero-title" data-i18n="fel.title">Felina</h1>
+                <h2 class="hero-title" data-i18n="fel.title">Felina</h2>
                 <p class="hero-sub" data-i18n="fel.lead">Un mundo de instintos, misterios y supervivencia.</p>
                 <div class="hero-cta">
                     <a href="#fel-camisetas" class="btn btn-primary" data-i18n="fel.btn">Ver camisetas</a>
@@ -503,6 +548,7 @@
                 <p class="shop-empty" data-i18n="esp.vacio" hidden>Muy pronto, nuevos diseños en este espacio. Escríbenos y te avisamos.</p>
             </div>
             <div class="size-guide" data-tablas="regular,oversized"></div>
+            <p class="shop-ayuda">¿Dudas con tu talla o con un diseño? <a class="link-wa" data-wa="FELINA" href="#contacto">Escríbenos por WhatsApp →</a></p>
             <p class="shop-note" data-i18n="shop.note">👕 Imágenes de referencia (mockups) — se reemplazan fácilmente cuando lleguen las fotos reales de las camisetas.</p>
         </div>
     </section>
@@ -590,6 +636,7 @@
             <div class="shop-grid" id="esenciales-grid"></div>
             <p class="shop-empty" data-i18n="esp.vacio" hidden>Muy pronto, nuevos diseños en este espacio. Escríbenos y te avisamos.</p>
             <div class="size-guide" data-tablas="regular"></div>
+            <p class="shop-ayuda">¿Dudas con tu talla o con un diseño? <a class="link-wa" data-wa="ESENCIALES" href="#contacto">Escríbenos por WhatsApp →</a></p>
             <p class="center ess-volver"><a href="#tienda" class="btn btn-ghost" data-i18n="oceano.back">← Volver a la tienda</a></p>
         </div>
     </section>
@@ -599,7 +646,7 @@
         <div class="container impact-inner">
             <div class="impact-copy">
                 <p class="eyebrow" data-i18n="impact.eyebrow">Tu compra deja huella</p>
-                <h1 class="section-title" data-i18n="impact.title">Cada camiseta ayuda a un animalito</h1>
+                <h2 class="section-title" data-i18n="impact.title">Cada camiseta ayuda a un animalito</h2>
                 <p class="section-lead" data-i18n="impact.lead">Un porcentaje de las ganancias de cada venta se destina a fundaciones y a los animales de la calle. Al vestir A&M Universe te unes a una causa que da de comer, protege y busca hogar para quienes no tienen voz.</p>
                 <div class="impact-tracker" id="impact-tracker" hidden aria-live="polite">
                     <div class="it-scene" aria-hidden="true">
@@ -662,7 +709,7 @@
                         </div>
                     </div>
                 </div>
-                <a href="https://wa.me/573215799683?text=%C2%A1Hola%20A%26M%20Universe!%20%F0%9F%90%B1%20Me%20encant%C3%B3%20su%20propuesta%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20las%20camisetas." class="btn btn-primary js-wa" target="_blank" rel="noopener" data-i18n="impact.cta">Suma tu granito de arena</a>
+                <a data-wa="IMPACTO" href="#contacto" class="btn btn-primary" target="_blank" rel="noopener" data-i18n="impact.cta">Suma tu granito de arena</a>
             </div>
             <blockquote class="impact-quote">
                 <p data-i18n="impact.quote">“Queremos que la gente adopte, se concientice sobre el medio ambiente y los animales, y que cada compra se convierta en ayuda real.”</p>
@@ -680,10 +727,10 @@
                 <p class="section-lead" data-i18n="rescue.lead">Cada camiseta ayuda a animales de la calle como estos a encontrar comida, cuidado y, ojalá, un hogar para siempre.</p>
             </div>
             <div class="gallery">
-                <figure class="gallery-item"><img src="assets/dogs/dog1.jpg" alt="Perrito rescatado" loading="lazy" width="640" height="640"></figure>
-                <figure class="gallery-item"><img src="assets/dogs/dog2.jpg" alt="Perrito rescatado" loading="lazy" width="640" height="640"></figure>
-                <figure class="gallery-item"><img src="assets/dogs/dog3.jpg" alt="Perrito rescatado" loading="lazy" width="640" height="640"></figure>
-                <figure class="gallery-item"><img src="assets/dogs/dog4.jpg" alt="Perrito rescatado" loading="lazy" width="640" height="640"></figure>
+                <figure class="gallery-item"><img src="assets/dogs/dog1.jpg" alt="Perrito de la calle que espera un hogar, foto de referencia de la causa de A&M Universe" loading="lazy" decoding="async" width="640" height="640"></figure>
+                <figure class="gallery-item"><img src="assets/dogs/dog2.jpg" alt="Perro rescatado mirando a la cámara, foto de referencia de los animales que ayuda A&M Universe" loading="lazy" decoding="async" width="640" height="640"></figure>
+                <figure class="gallery-item"><img src="assets/dogs/dog3.jpg" alt="Perrito de la calle descansando, foto de referencia de la causa animal de A&M Universe" loading="lazy" decoding="async" width="640" height="640"></figure>
+                <figure class="gallery-item"><img src="assets/dogs/dog4.jpg" alt="Perro rescatado en busca de adopción, foto de referencia de la causa de A&M Universe" loading="lazy" decoding="async" width="640" height="640"></figure>
             </div>
             <p class="gallery-note" data-i18n="rescue.note">📸 Fotos de referencia temporales — pronto pondremos las historias reales de los animalitos que ayudamos.</p>
         </div>
@@ -694,7 +741,7 @@
         <div class="container">
             <div class="section-head">
                 <p class="eyebrow" data-i18n="shipping.eyebrow">Cómo comprar</p>
-                <h1 class="section-title" data-i18n="shipping.title">Fácil, y con envíos a toda Colombia</h1>
+                <h2 class="section-title" data-i18n="shipping.title">Fácil, y con envíos a toda Colombia</h2>
                 <p class="section-lead" data-i18n="shipping.lead">Estamos en Calarcá, Quindío, y enviamos a todo el país. Comprar es tan simple como escribirnos.</p>
             </div>
             <div class="steps">
@@ -722,7 +769,7 @@
         <div class="container faq-inner">
             <div class="section-head">
                 <p class="eyebrow" data-i18n="faq.eyebrow">Preguntas frecuentes</p>
-                <h1 class="section-title" data-i18n="faq.title">Resolvemos tus dudas</h1>
+                <h2 class="section-title" data-i18n="faq.title">Resolvemos tus dudas</h2>
             </div>
             <div class="faq-list" id="faq-list">
                 <details class="faq-item">
@@ -750,6 +797,7 @@
                     <div class="faq-a"><p data-i18n="faq.a6">Claro. Escríbenos por WhatsApp y te ayudamos con el cambio de talla de la forma más sencilla.</p></div>
                 </details>
             </div>
+            <p class="faq-mas">¿No encuentras tu respuesta? <a class="link-wa" data-wa="FAQ" href="#contacto">Escríbenos por WhatsApp →</a></p>
         </div>
     </section>
 
@@ -758,7 +806,7 @@
         <div class="container contact-inner">
             <h2 class="contact-title" data-i18n="contact.title">Hagamos historia juntos</h2>
             <p class="contact-lead" data-i18n="contact.lead">¿Lista o listo para vestir con propósito? Escríbenos por WhatsApp y con gusto te ayudamos a elegir.</p>
-            <a href="https://wa.me/573215799683?text=%C2%A1Hola%20A%26M%20Universe!%20%F0%9F%90%B1%20Me%20encant%C3%B3%20su%20propuesta%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20las%20camisetas." class="btn btn-whatsapp btn-lg js-wa" target="_blank" rel="noopener">
+            <a data-wa="CONTACTO" href="#contacto" class="btn btn-whatsapp btn-lg" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.4-1.7c-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.5h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 5 9.3a5 5 0 0 0 1 2.7 11.5 11.5 0 0 0 4.5 4 15 15 0 0 0 1.5.5 3.6 3.6 0 0 0 1.7.1c.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>
                 <span data-i18n="contact.cta">Escríbenos: 321 579 9683</span>
             </a>
@@ -797,7 +845,7 @@
             <a href="/nosotros/">Nosotros</a>
         </nav>
         <div class="footer-contact">
-            <a href="https://wa.me/573215799683?text=%C2%A1Hola%20A%26M%20Universe!%20%F0%9F%90%B1%20Me%20encant%C3%B3%20su%20propuesta%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20las%20camisetas." class="js-wa" target="_blank" rel="noopener">
+            <a data-wa="PIE" href="#contacto" target="_blank" rel="noopener">
                 <svg class="ci" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6z"/></svg>
                 WhatsApp: 321 579 9683
             </a>
@@ -811,6 +859,7 @@
             <span>© <span id="year">2026</span> A&M Universe · <a href="politicas.html" data-i18n="footer.legal">Políticas y términos</a></span>
             <span data-i18n="footer.made">Hecho con <svg class="ci" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.3 3.9 12.2a5 5 0 0 1 7.05-7.05L12 6.2l.95-1.05a5 5 0 0 1 7.05 7.05L12 20.3Z"/></svg> en el Quindío, Colombia</span>
             <span class="footer-dev">Sitio donado con amor <fl-credit-group>por&nbsp;<a class="fl-credit" href="https://fastlabstudio.com/" target="_blank" rel="noopener" title="FastLab · fastlabstudio.com" style="display:inline-flex;align-items:center;gap:.38em;padding:.26em .8em .26em .62em;border-radius:999px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff!important;font-weight:700;font-style:normal;letter-spacing:.01em;text-transform:none;font-size:13px!important;line-height:1.25;text-decoration:none!important;white-space:nowrap;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 10px rgba(37,99,235,.35);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease"><svg style="width:1em!important;height:1em!important;flex:none;display:inline-block" class="fl-bolt" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>FastLab<svg style="width:1em!important;height:1em!important;flex:none;display:inline-block" class="fl-arrow" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a><style>fl-credit-group{white-space:nowrap}a.fl-credit .fl-arrow{transition:transform .18s ease}a.fl-credit:hover,a.fl-credit:focus-visible{transform:translateY(-1px);filter:brightness(1.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 4px 16px rgba(124,58,237,.5)!important}a.fl-credit:hover .fl-arrow,a.fl-credit:focus-visible .fl-arrow{transform:translate(2px,-2px)}a.fl-credit:focus-visible{outline:2px solid #fff;outline-offset:2px}</style><script>/*fl-guard*/(function () { if (window.__flGuard) return; window.__flGuard = 1; var GAP = 12, W = [], timer = 0, raf = 0, padEl = null, padBase = 0, padCur = 0, padInline = '', padPrio = ''; function badge() { return document.querySelector('a.fl-credit'); } function skip(el) { try { return !!el.closest('[id*=cookie i],[id*=consent i],[class*=cookie],[class*=consent],[class*=toast],[class*=banner]'); } catch (e) { return false; } } function scan() { var a = badge(), els, i, el, cs; W = []; if (!a || !document.body) return; els = document.body.getElementsByTagName('*'); for (i = 0; i < els.length; i++) { el = els[i]; if (el.offsetParent !== null) continue; if (el === a || a.contains(el) || el.contains(a)) continue; cs = getComputedStyle(el); if (cs.position !== 'fixed' || skip(el)) continue; W.push(el); } } function put(el, s) { s = Math.round(s); if ((el.__flS || 0) === s) return; el.__flS = s; try { if (el.__flA) { el.__flA.cancel(); el.__flA = null; } if (s) { el.__flA = el.animate([{ translate: '0 ' + (-s) + 'px' }, { translate: '0 ' + (-s) + 'px' }], { duration: 1, fill: 'forwards' }); el.__flA.finish(); } } catch (e) { el.style.setProperty('translate', s ? '0 ' + (-s) + 'px' : ''); } } function unreserve() { if (!padEl) return; if (padInline) padEl.style.setProperty('padding-bottom', padInline, padPrio); else padEl.style.removeProperty('padding-bottom'); padEl = null; padCur = 0; } function reserve(a, h) { var f = a.closest('footer'); h = Math.round(h); if (!f) { f = a; while (f.parentElement && f.parentElement !== document.body) f = f.parentElement; } if (f === document.body || f === document.documentElement) return; if (padEl && padEl !== f) unreserve(); if (!padEl) { if (!h) return; padEl = f; padCur = 0; padInline = f.style.getPropertyValue('padding-bottom'); padPrio = f.style.getPropertyPriority('padding-bottom'); padBase = parseFloat(getComputedStyle(f).paddingBottom) || 0; } if (padCur === h) return; padCur = h; if (h) f.style.setProperty('padding-bottom', (padBase + h) + 'px', 'important'); else unreserve(); } function frame() { var a = badge(), r, H = innerHeight, Wd = innerWidth, L = [], B = [], S = 0, bar = 0, hit = [], inC, ch, i, j, el, b, cs, blocked = false; raf = 0; if (!a) return; r = a.getBoundingClientRect(); for (i = 0; i < W.length; i++) { el = W[i]; if (!el.isConnected) continue; cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) { put(el, 0); continue; } b = el.getBoundingClientRect(); if (b.width > Wd * 0.85) { put(el, 0); if (b.height >= 20 && b.height <= 200 && b.bottom >= H - 6 && b.top >= H * 0.5) bar = Math.max(bar, H - b.top); continue; } if (b.width < 24 || b.height < 24 || b.bottom + (el.__flS || 0) < H * 0.5) { put(el, 0); continue; } if (b.height >= 200) { put(el, 0); B.push(b); continue; } L.push({ el: el, l: b.left, r: b.right, b: b.bottom + (el.__flS || 0) }); } reserve(a, bar); r = a.getBoundingClientRect(); for (i = 0; i < B.length; i++) { if (B[i].right > r.left && B[i].left < r.right && B[i].bottom > r.top && B[i].top < r.bottom) blocked = true; } if (!blocked && r.width > 0 && r.bottom > 0 && r.top < H) { for (i = 0; i < L.length; i++) { if (L[i].r > r.left - 4 && L[i].l < r.right + 4) { hit.push(L[i]); S = Math.max(S, L[i].b - (r.top - GAP)); } } if (S > H * 0.6) S = 0; if (S > 0) { inC = hit.slice(); do { ch = false; for (i = 0; i < L.length; i++) { if (inC.indexOf(L[i]) >= 0) continue; for (j = 0; j < inC.length; j++) { if (L[i].r > inC[j].l - 4 && L[i].l < inC[j].r + 4) { inC.push(L[i]); ch = true; break; } } } } while (ch); hit = inC; } } for (i = 0; i < L.length; i++) put(L[i].el, S > 0 && hit.indexOf(L[i]) >= 0 ? S : 0); } function req() { if (!raf) raf = requestAnimationFrame(frame); } function init() { try { scan(); frame(); } catch (e) { return; } addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { unreserve(); scan(); req(); }); setInterval(function () { if (!document.hidden) req(); }, 500); setInterval(function () { if (!document.hidden) { scan(); req(); } }, 4000); if (window.MutationObserver && document.body) { new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(function () { scan(); req(); }, 300); }).observe(document.body, { childList: true }); } } if (document.readyState === 'complete') init(); else addEventListener('load', init); })();</script></fl-credit-group></span>
+            <span data-cookies-caja><a href="politicas.html#cookies" data-cookies>Cookies</a></span>
         </div>
     </div>
 </footer>
@@ -836,14 +885,15 @@
         </button>
         <p class="cart-metodos solo-wompi">Tarjeta, PSE, Nequi o Bancolombia · pago seguro con Wompi</p>
         <p class="cart-pago-msg" id="cart-pago-msg" role="alert" hidden></p>
-        <a class="btn btn-whatsapp btn-lg cart-checkout" id="cart-checkout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.4-1.7c-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.5h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 5 9.3a5 5 0 0 0 1 2.7 11.5 11.5 0 0 0 4.5 4 15 15 0 0 0 1.5.5 3.6 3.6 0 0 0 1.7.1c.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="co-solo" data-i18n="cart.checkout">Finalizar pedido por WhatsApp</span><span class="co-alt">Prefiero pedir por WhatsApp</span></a>
+        <a class="btn btn-whatsapp btn-lg cart-checkout" id="cart-checkout" data-wa="CARRITO" href="#contacto" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.4-1.7c-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.5h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 5 9.3a5 5 0 0 0 1 2.7 11.5 11.5 0 0 0 4.5 4 15 15 0 0 0 1.5.5 3.6 3.6 0 0 0 1.7.1c.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span class="co-solo" data-i18n="cart.checkout">Finalizar pedido por WhatsApp</span><span class="co-alt">Prefiero pedir por WhatsApp</span></a>
         <button class="cart-continue" id="cart-continue" type="button" data-i18n="cart.continue">Seguir comprando</button>
         <p class="cart-note" data-i18n="cart.note">Coordinamos el pago y el envío contigo por WhatsApp.</p>
+        <p class="cart-confianza">🏡 Hecho en Calarcá, Quindío · 🚚 Envío a toda Colombia<br>💳 <span class="js-metodos-pago">Nequi, Daviplata, Bre-B, transferencia o contra entrega</span><span class="js-aporte-caja"> · 🐾 <span class="js-aporte">$1.000</span> por camiseta para los animales</span></p>
     </div>
 </aside>
 
 <!-- Botón flotante WhatsApp -->
-<a href="https://wa.me/573215799683?text=%C2%A1Hola%20A%26M%20Universe!%20%F0%9F%90%B1%20Me%20encant%C3%B3%20su%20propuesta%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20las%20camisetas." class="wa-float js-wa" target="_blank" rel="noopener" aria-label="WhatsApp">
+<a data-wa="FLOTANTE" href="#contacto" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp">
     <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.4-1.7c-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.5h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 5 9.3a5 5 0 0 0 1 2.7 11.5 11.5 0 0 0 4.5 4 15 15 0 0 0 1.5.5 3.6 3.6 0 0 0 1.7.1c.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>
 </a>
 
@@ -851,12 +901,18 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
-<script src="js/router.js"></script>
-<script src="js/main.js"></script>
-<script src="js/textos.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/cart.js"></script>
-<script src="js/impacto.js"></script>
-<script src="js/redes.js"></script>
+<!-- Todos con defer: se descargan en paralelo y corren en este orden al
+     terminar de leer la página. config → medición → WhatsApp van primero. -->
+<script src="js/config.js" defer></script>
+<script src="js/medicion.js" defer></script>
+<script src="js/whatsapp.js" defer></script>
+<script src="js/router.js" defer></script>
+<script src="js/main.js" defer></script>
+<script src="js/textos.js" defer></script>
+<script src="js/shop.js" defer></script>
+<script src="js/cart.js" defer></script>
+<script src="js/impacto.js" defer></script>
+<script src="js/redes.js" defer></script>
+<script src="js/resenas.js" defer></script>
 </body>
 </html>

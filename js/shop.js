@@ -182,7 +182,87 @@
   function swatchHTML(c) {
     return c.hex
       ? '<span class="color-dot" style="background:' + esc(c.hex) + '"></span>'
-      : '<span class="color-dot"><img src="' + esc(c.imgs[0]) + '" alt=""></span>';
+      : '<span class="color-dot"><img src="' + esc(chica(c.imgs[0])) + '" alt="" loading="lazy" decoding="async" width="20" height="20"></span>';
+  }
+
+  /* Texto alternativo que describe la foto (para Google Imágenes y lectores
+     de pantalla): "Camiseta oversized Ballena 52 color negro colección
+     Océano A&M Universe". */
+  function altDe(p, color) {
+    var nombre = pick(p, "nombre") || "";
+    var tipo = p._espacio === "esenciales" ? "Camiseta básica" : (p._fit === "oversized" ? "Camiseta oversized" : "Camiseta");
+    if (/^camiseta\b/i.test(nombre)) tipo = "";   // el nombre ya dice "Camiseta…"
+    var donde = p._espacio === "esenciales" ? "Esenciales" : "colección " + (p._coleccion === "felina" ? "Felina" : "Océano");
+    return [tipo, nombre, color ? "color " + String(color).toLowerCase() : "", donde, "A&M Universe"]
+      .filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  /* Tamaños más livianos de cada foto (los crea el generador al publicar en
+     img/w160/…, img/w480/… y img/w900/…; data/imagenes.json dice cuáles
+     existen: [ancho original, 160, 480, 900]). Sin ese
+     archivo (en local o si falló) se usa la foto original, como siempre. */
+  var IMGS = {};
+  /* La foto ocupa el 85 % de la tarjeta: 1 columna hasta 480 px, 2 hasta 980, 4 después */
+  var SIZES_TARJETA = "(max-width: 480px) 75vw, (max-width: 980px) 38vw, 230px";
+  function srcsetDe(src) {
+    var info = IMGS[src];
+    if (!Array.isArray(info) || info.length < 2) return "";
+    var orig = info[0];
+    return info.slice(1).map(function (w) {
+      return encodeURI("img/w" + w + "/" + src.replace(/\.[a-z0-9]+$/i, ".webp")) + " " + w + "w";
+    }).concat([encodeURI(src) + " " + orig + "w"]).join(", ");
+  }
+  /* La copia más pequeña (puntitos de color, miniaturas): w160 */
+  function chica(src) {
+    var info = IMGS[src];
+    return Array.isArray(info) && info.length > 1 ? encodeURI("img/w" + info[1] + "/" + src.replace(/\.[a-z0-9]+$/i, ".webp")) : src;
+  }
+  window.AYM_FOTO_CHICA = chica;
+  function ponerFoto(img, src) {
+    if (!img) return;
+    var ss = srcsetDe(src);
+    if (ss) { img.setAttribute("srcset", ss); } else img.removeAttribute("srcset");
+    img.setAttribute("src", src);
+  }
+
+  /* Camisetas destacadas de la portada: las más nuevas de cada espacio, una y
+     una (Regular, Oversized, Esenciales…), solo disponibles. Mismo criterio en
+     herramientas/seo/generar.js para las tarjetas estáticas. */
+  var MAX_DESTACADAS = 8;
+  function elegirDestacadas(todos) {
+    var filas = ARCHIVOS.map(function (a) {
+      return todos.filter(function (p) { return p._espacio === a.espacio && p.disponible !== false; });
+    });
+    var out = [];
+    for (var i = 0; out.length < MAX_DESTACADAS; i++) {
+      var algo = false;
+      for (var f = 0; f < filas.length && out.length < MAX_DESTACADAS; f++) {
+        if (filas[f][i]) { out.push(filas[f][i]); algo = true; }
+      }
+      if (!algo) break;
+    }
+    return out;
+  }
+
+  function medir(nombre, datos) {
+    try { if (window.AYM_MEDIR && typeof window.AYM_MEDIR.evento === "function") window.AYM_MEDIR.evento(nombre, datos); } catch (e) {}
+  }
+  function nombreColeccion(p) { return p._espacio === "esenciales" ? "Esenciales" : (p._coleccion === "felina" ? "Felina" : "Océano"); }
+  function etiquetaHormaDe(p) { return p._espacio === "esenciales" ? "Esenciales" : (p._fit === "oversized" ? "Oversized" : "Regular fit"); }
+
+  /* Señales de confianza junto al botón de compra */
+  function confianzaHTML() {
+    var cfg = window.AYM_CONFIG || {}, neg = window.AYM_NEGOCIO || {};
+    var metodos = window.AYM_CART && window.AYM_CART.metodosPago ? window.AYM_CART.metodosPago() : ["Nequi", "Daviplata", "Bre-B", "transferencia", "contra entrega"];
+    var listaPago = metodos.length > 1 ? metodos.slice(0, -1).join(", ") + " o " + metodos[metodos.length - 1] : metodos.join("");
+    var dias = typeof neg.dias_envio === "string" && neg.dias_envio.trim() ? neg.dias_envio.trim() : "";
+    var aporte = Number(cfg.APORTE_POR_CAMISETA) > 0 ? Number(cfg.APORTE_POR_CAMISETA) : 0;
+    return '<ul class="confianza">' +
+      '<li><span aria-hidden="true">🏡</span> Hecha en Calarcá, Quindío</li>' +
+      '<li><span aria-hidden="true">🚚</span> Envío a toda Colombia' + (dias ? ' · ' + esc(dias) : ' · te confirmamos el tiempo según tu ciudad') + '</li>' +
+      '<li><span aria-hidden="true">💳</span> Pagas con <span class="js-metodos-pago">' + esc(listaPago) + '</span></li>' +
+      (aporte ? '<li><span aria-hidden="true">🐾</span> ' + esc(fmt(aporte)) + ' de cada camiseta va para los animales de la calle</li>' : '') +
+    '</ul>';
   }
 
   /* Estado: lo que llegó de cada archivo, y el catálogo combinado */
@@ -205,7 +285,7 @@
           cols.map(function (c) {
             var nm = nombreColor(c, en);
             return '<button type="button" class="color-swatch" data-color="' + esc(c.nombre_es) +
-              '" data-img="' + esc(c.imgs[0]) + '" title="' + esc(nm) + '" aria-label="' + esc(nm) +
+              '" data-img="' + esc(c.imgs[0]) + '" data-alt="' + esc(altDe(p, nm)) + '" title="' + esc(nm) + '" aria-label="' + esc(nm) +
               '" aria-pressed="false">' + swatchHTML(c) + '</button>';
           }).join("") +
         '</div>'
@@ -226,7 +306,8 @@
     return '<article class="product' + (soldout ? " is-soldout" : "") + '">' +
       '<button type="button" class="product-media pv-trigger" data-open="' + esc(p.id) + '" aria-label="' +
         (en ? "View photos of " : "Ver fotos de ") + esc(nombre) + '">' +
-        '<img src="' + esc(portada) + '" data-portada="' + esc(portada) + '" alt="' + esc(nombre) + '" loading="lazy" width="260" height="288">' +
+        '<img src="' + esc(portada) + '"' + (srcsetDe(portada) ? ' srcset="' + esc(srcsetDe(portada)) + '" sizes="' + SIZES_TARJETA + '"' : '') +
+          ' data-portada="' + esc(portada) + '" alt="' + esc(altDe(p)) + '" loading="lazy" decoding="async" width="260" height="288">' +
         lupa +
       '</button>' +
       tag +
@@ -240,6 +321,8 @@
         '<span class="product-price" data-price="' + esc(p.id) + '"></span>' +
         buy +
       '</div>' +
+      '<p class="product-envio"><span aria-hidden="true">🚚</span> Envío a toda Colombia · ' +
+        '<button type="button" class="link-guia" data-guia="' + (p._fit === "oversized" ? "oversized" : "regular") + '">Guía de tallas</button></p>' +
     '</article>';
   }
 
@@ -282,6 +365,7 @@
       todos.forEach(function (p) {
         gridsDe(p).forEach(function (g) { (porGrid[g] = porGrid[g] || []).push(p); });
       });
+      porGrid["destacadas-grid"] = elegirDestacadas(todos);
       document.querySelectorAll(".shop-grid[id]").forEach(function (grid) {
         var lista = porGrid[grid.id] || [];
         grid.innerHTML = lista.map(cardHTML).join("");
@@ -309,6 +393,7 @@
         nombre_en: p.nombre_en || "",
         disponible: p.disponible !== false,
         espacio: p._espacio,
+        coleccion: p._coleccion,
         fit: p._fit,
         precio: p.precio,
         agotadas: (p._agotadas || []).slice(),
@@ -321,7 +406,26 @@
     window.AYM_PRODUCTS = map;
     renderSeo(todos);
     document.dispatchEvent(new CustomEvent("aym:productsrendered"));
+    pintarDesde();
     abrirEnlaceDirecto();
+  }
+
+  /* "Camisetas desde $X" en la portada: el precio más bajo de lo disponible,
+     calculado por el carrito (que es quien cobra). */
+  function pintarDesde() {
+    var el = document.getElementById("hero-desde");
+    if (!el || !window.AYM_CART) return;
+    var min = 0;
+    Object.keys(CATALOGO).forEach(function (id) {
+      var p = CATALOGO[id];
+      if (p.disponible === false) return;
+      var v = window.AYM_CART.price(id, p._fit);
+      if (v > 0 && (!min || v < min)) min = v;
+    });
+    if (!min) return;
+    var n = el.querySelector(".hero-desde-n");
+    if (n) n.textContent = fmt(min);
+    el.hidden = false;
   }
 
   /* Datos estructurados de los productos (se regeneran con el catálogo y los
@@ -431,6 +535,84 @@
     });
   }
 
+  /* =======================================================
+     Guía de tallas en ventana (Regular fit vs Oversized)
+     Se abre desde cada tarjeta y desde la ventana de fotos, con la horma
+     de esa camiseta primero. Los datos son los del panel (data/tallas.json).
+     ======================================================= */
+  var GUIA = null, guiaFocoPrevio = null;
+  var GUIA_TEXTO = {
+    regular: "Corte clásico, a tu medida: sigue la forma del cuerpo sin quedar ajustado.",
+    oversized: "Corte amplio y relajado: hombros caídos y más ancho. Elige tu talla habitual para el look oversized."
+  };
+  function tablaGuia(k) {
+    var filas = TALLAS && Array.isArray(TALLAS[k]) ? TALLAS[k].filter(function (f) { return f && f.talla; }) : [];
+    if (!filas.length) return "";
+    return '<table class="size-table"><caption class="sr-only">Medidas ' + (k === "oversized" ? "Oversized" : "Regular fit") + ' en centímetros</caption>' +
+      '<thead><tr><th scope="col">Talla</th><th scope="col">Pecho</th><th scope="col">Largo</th><th scope="col">Hombro</th></tr></thead><tbody>' +
+      filas.map(function (f) {
+        return '<tr><th scope="row">' + esc(f.talla) + '</th><td>' + esc(f.pecho) + '</td><td>' + esc(f.largo) + '</td><td>' + esc(f.hombro) + '</td></tr>';
+      }).join("") + '</tbody></table>';
+  }
+  function abrirGuia(fit) {
+    fit = fit === "oversized" ? "oversized" : "regular";
+    if (!GUIA) {
+      GUIA = document.createElement("div");
+      GUIA.className = "guia-modal";
+      GUIA.setAttribute("role", "dialog");
+      GUIA.setAttribute("aria-modal", "true");
+      GUIA.setAttribute("aria-labelledby", "guia-titulo");
+      GUIA.hidden = true;
+      document.body.appendChild(GUIA);
+      GUIA.addEventListener("click", function (e) {
+        if (e.target === GUIA || e.target.closest(".guia-cerrar")) cerrarGuia();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!GUIA || !GUIA.classList.contains("open")) return;
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrarGuia(); return; }
+        if (e.key !== "Tab") return;
+        var f = focusables(GUIA); if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }, true);
+    }
+    var orden = fit === "oversized" ? ["oversized", "regular"] : ["regular", "oversized"];
+    var bloques = orden.map(function (k, i) {
+      return '<section class="guia-bloque' + (i === 0 ? " is-esta" : "") + '">' +
+        '<h3>' + (k === "oversized" ? "Oversized" : "Regular fit") + (i === 0 ? ' <span class="guia-tag">esta camiseta</span>' : '') + '</h3>' +
+        '<p>' + esc(GUIA_TEXTO[k]) + '</p>' + (tablaGuia(k) || '<p class="guia-nota">Pronto publicaremos estas medidas.</p>') +
+      '</section>';
+    }).join("");
+    GUIA.innerHTML = '<div class="guia-caja">' +
+      '<button type="button" class="guia-cerrar" aria-label="Cerrar guía de tallas">×</button>' +
+      '<h2 class="guia-titulo" id="guia-titulo">Guía de tallas</h2>' +
+      '<p class="guia-nota">' + esc((TALLAS && TALLAS.nota) || "Medidas de la prenda en centímetros.") + '</p>' +
+      '<div class="guia-bloques">' + bloques + '</div>' +
+      '<p class="guia-como"><strong>¿Cómo medir?</strong> Extiende una camiseta que te quede bien: <em>pecho</em> de axila a axila, <em>largo</em> del hombro al borde y <em>hombro</em> de costura a costura. Compárala con la tabla.</p>' +
+      '<p class="guia-ayuda">¿Aún con dudas? <a class="link-wa" data-wa="GUIA" href="#contacto">Te asesoramos por WhatsApp →</a></p>' +
+    '</div>';
+    if (window.AYM_WA) window.AYM_WA.pintar(GUIA);
+    guiaFocoPrevio = document.activeElement;
+    GUIA.hidden = false;
+    requestAnimationFrame(function () { GUIA.classList.add("open"); });
+    document.body.classList.add("guia-open");
+    var x = GUIA.querySelector(".guia-cerrar"); if (x) x.focus();
+  }
+  function cerrarGuia() {
+    if (!GUIA || GUIA.hidden) return;
+    GUIA.classList.remove("open");
+    GUIA.hidden = true;
+    document.body.classList.remove("guia-open");
+    if (guiaFocoPrevio && typeof guiaFocoPrevio.focus === "function") guiaFocoPrevio.focus();
+    guiaFocoPrevio = null;
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".link-guia[data-guia]");
+    if (!b) return;
+    e.preventDefault();
+    abrirGuia(b.getAttribute("data-guia"));
+  });
+
   /* Una foto que no carga (subida a medias, nombre mal escrito) no debe verse
      como un ícono roto: la miniatura se esconde y la foto grande o la de la
      tarjeta pasan a la de respaldo. */
@@ -441,6 +623,8 @@
     if (th) { th.hidden = true; return; }
     if (img.closest(".color-dot")) { img.remove(); return; }
     if ((img.closest(".product-media") || img.closest(".pv-main")) && img.getAttribute("src") !== IMG_DEFECTO) {
+      /* Si falló una versión liviana, se prueba la foto original antes que el respaldo */
+      if (img.getAttribute("srcset")) { img.removeAttribute("srcset"); return; }
       img.setAttribute("src", IMG_DEFECTO);
     }
   }, true);
@@ -487,6 +671,8 @@
         if (sz.disabled || sz.classList.contains("is-agotada")) return;
         PV.querySelectorAll(".pv-size").forEach(function (x) { x.classList.remove("is-active"); x.setAttribute("aria-pressed", "false"); });
         sz.classList.add("is-active"); sz.setAttribute("aria-pressed", "true");
+        var wa = PV.querySelector(".pv-wa");
+        if (wa) wa.setAttribute("data-wa-talla", sz.getAttribute("data-size") || "");
         return;
       }
       var add = t.closest(".pv-add");
@@ -534,6 +720,7 @@
     )).filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
   }
   function atrapaFoco(e) {
+    if (GUIA && GUIA.classList.contains("open")) return; // la guía de tallas va encima
     if (e.key === "Escape") { e.preventDefault(); return cerrarVentana(); }
     if (e.key === "ArrowLeft") { mover(-1); return; }
     if (e.key === "ArrowRight") { mover(1); return; }
@@ -569,13 +756,13 @@
     var thumbs = imgs.length > 1
       ? '<div class="pv-thumbs">' + imgs.map(function (src, k) {
           return '<button type="button" class="pv-thumb" data-i="' + k + '" aria-label="' +
-            (en ? "Photo " : "Foto ") + (k + 1) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>';
+            (en ? "Photo " : "Foto ") + (k + 1) + '"><img src="' + esc(chica(src)) + '" alt="" loading="lazy" decoding="async"></button>';
         }).join("") + '</div>'
       : "";
     var pista = '<span class="pv-zoom-hint" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>' +
       '<span>Toca la foto para ampliar</span></span>';
-    return '<div class="pv-main">' + nav + '<img src="' + esc(imgs[0]) + '" alt="">' + pista + '</div>' + thumbs;
+    return '<div class="pv-main">' + nav + '<img src="' + esc(imgs[0]) + '" sizes="(max-width: 720px) 100vw, 60vw" alt="">' + pista + '</div>' + thumbs;
   }
   /* Elegir un color en la ventana = saltar a la primera foto de ese color.
      Tocar el color que ya está marcado vuelve a la portada. */
@@ -621,7 +808,15 @@
     quitarZoom();
     var imgs = pvActual.imgs, i = pvActual.idx;
     var main = PV.querySelector(".pv-main img");
-    if (main) main.setAttribute("src", imgs[i]);
+    pvActual.color = (pvActual.colorDe && pvActual.colorDe[i]) || "";
+    if (main) {
+      ponerFoto(main, imgs[i]);
+      var pc = CATALOGO[pvActual.id], colNom = "";
+      (pvActual.cols || []).forEach(function (c) { if (c.nombre_es === pvActual.color) colNom = nombreColor(c, lang() === "en"); });
+      if (pc) main.setAttribute("alt", altDe(pc, colNom));
+      var wa = PV.querySelector(".pv-wa");
+      if (wa) wa.setAttribute("data-wa-color", colNom);
+    }
     PV.querySelectorAll(".pv-thumb").forEach(function (t, k) {
       var on = k === i;
       t.classList.toggle("is-active", on);
@@ -629,7 +824,6 @@
     });
     var cuenta = PV.querySelector(".pv-count");
     if (cuenta) cuenta.textContent = (i + 1) + " / " + imgs.length;
-    pvActual.color = (pvActual.colorDe && pvActual.colorDe[i]) || "";
     PV.querySelectorAll(".pv-color").forEach(function (b, k) {
       var on = !!(pvActual.cols[k] && pvActual.cols[k].nombre_es === pvActual.color);
       b.classList.toggle("is-active", on);
@@ -710,11 +904,21 @@
             '<div class="pv-sizes" role="group" aria-label="' + (en ? "Size" : "Talla") + '">' + sizeBtns + '</div></div>' +
         '</div>' +
         '<div class="pv-buy"><span class="pv-price"></span>' + botonAdd + '</div>' +
-        (URLS[id] ? '<a class="pv-ficha" href="' + esc(URLS[id]) + '">' + (en ? "Full details and size guide →" : "Ver ficha completa y guía de tallas →") + '</a>' : '') +
+        '<p class="pv-envio"><span aria-hidden="true">🚚</span> Envío a toda Colombia · ' +
+          '<button type="button" class="link-guia" data-guia="' + fit + '">Guía de tallas (Regular vs Oversized)</button></p>' +
+        '<a class="pv-wa link-wa" data-wa="PRODUCTO" href="#contacto" data-wa-producto="' + esc(nombre) + '" data-wa-fit="' + esc(etiquetaHorma) +
+          '" data-wa-talla="' + esc(tallaInicial(p._agotadas || [])) + '" data-wa-valor="' + esc(precioVentana()) + '"' + (soldout ? ' data-wa-agotada="1"' : '') + '>' +
+          (soldout ? "Avísenme por WhatsApp cuando vuelva →" : "o pídela directo por WhatsApp →") + '</a>' +
+        confianzaHTML() +
+        (URLS[id] ? '<a class="pv-ficha" href="' + esc(URLS[id]) + '">' + (en ? "Full details and size guide →" : "Ver ficha completa →") + '</a>' : '') +
       '</div>';
 
     pintarFoto();
     pintarPrecio();
+    if (window.AYM_WA) window.AYM_WA.pintar(PV);
+    medir("view_item", { valor: precioVentana(), items: [{
+      item_id: String(id), item_name: nombre, item_brand: "A&M Universe", item_category: nombreColeccion(p),
+      item_variant: etiquetaHorma, price: precioVentana(), quantity: 1 }] });
 
     pvFocoPrevio = document.activeElement;
     pvScrim.hidden = false;
@@ -779,12 +983,17 @@
     var yaEstaba = sw.classList.contains("is-active");
     grp.querySelectorAll(".color-swatch").forEach(function (x) { x.classList.remove("is-active"); x.setAttribute("aria-pressed", "false"); });
     if (yaEstaba) {
-      if (img && img.getAttribute("data-portada")) img.setAttribute("src", img.getAttribute("data-portada"));
+      if (img && img.getAttribute("data-portada")) {
+        ponerFoto(img, img.getAttribute("data-portada"));
+        var trig = art.querySelector("[data-open]");
+        var p0 = trig ? CATALOGO[trig.getAttribute("data-open")] : null;
+        if (p0) img.setAttribute("alt", altDe(p0));
+      }
       return;
     }
     sw.classList.add("is-active"); sw.setAttribute("aria-pressed", "true");
     var nueva = sw.getAttribute("data-img");
-    if (img && nueva) img.setAttribute("src", nueva);
+    if (img && nueva) { ponerFoto(img, nueva); if (sw.getAttribute("data-alt")) img.setAttribute("alt", sw.getAttribute("data-alt")); }
   });
 
   /* =======================================================
@@ -819,9 +1028,16 @@
       .catch(function () {});
   }
 
+  function cargarImagenes() {
+    return fetch("data/imagenes.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (u) { if (u && typeof u === "object") IMGS = u; })
+      .catch(function () {});
+  }
+
   function load() {
     try {
-      Promise.all(ARCHIVOS.map(function (a) { return cargarUno(a.archivo); }).concat([cargarUrls()]))
+      Promise.all(ARCHIVOS.map(function (a) { return cargarUno(a.archivo); }).concat([cargarUrls(), cargarImagenes()]))
         .then(function () { cargaLista = true; renderAll(); })
         .catch(function () {});
       fetch("data/tallas.json", { cache: "no-store" })
@@ -839,6 +1055,7 @@
     ARCHIVOS.forEach(function (a) { if (Array.isArray(datos[a.archivo])) todos = todos.concat(datos[a.archivo].filter(function (p) { return p && p.id && p._espacio; })); });
     if (todos.length) renderSeo(todos);
     if (PV && PV.classList.contains("open") && pvActual) pintarPrecio();
+    pintarDesde();
   });
 
   if (document.readyState !== "loading") load();

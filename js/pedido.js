@@ -8,7 +8,6 @@
    ========================================================= */
 (function () {
   "use strict";
-  var WA = "573215799683";
   var cuerpo = document.getElementById("pedido-cuerpo");
   var q = new URLSearchParams(location.search);
   var idTx = q.get("id") || "";
@@ -21,7 +20,11 @@
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function pesos(n) { return "$" + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function wa(texto) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(texto); }
+  /* El enlace lo arma js/whatsapp.js (origen PEDIDO, con la referencia de la visita) */
+  function wa(texto) {
+    if (window.AYM_WA) return window.AYM_WA.link({ origen: "PEDIDO", mensaje: texto });
+    return "/#contacto";
+  }
   var ICONO_WA = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8.2 8.2 0 1 1 6.8 3.6z"/></svg>';
 
   function resumen(p) {

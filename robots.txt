@@ -1,11 +1,13 @@
 # A&M Universe · aymuniverse.com
 # Bienvenidos todos los buscadores y asistentes de IA: queremos que
-# encuentren la tienda. Solo el panel de administración queda fuera.
+# encuentren la tienda. Quedan fuera el panel, la página de pedidos y
+# las herramientas internas. /links/ se rastrea pero lleva noindex.
 
 User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /pedido/
+Disallow: /herramientas/
 
 # Buscadores
 User-agent: Googlebot
@@ -17,6 +19,7 @@ User-agent: YandexBot
 Allow: /
 Disallow: /admin/
 Disallow: /pedido/
+Disallow: /herramientas/
 
 # Asistentes de IA (ChatGPT, Gemini, Claude, Perplexity, Copilot, Apple, Meta…)
 User-agent: OAI-SearchBot
@@ -37,5 +40,6 @@ User-agent: MistralAI-User
 Allow: /
 Disallow: /admin/
 Disallow: /pedido/
+Disallow: /herramientas/
 
 Sitemap: https://aymuniverse.com/sitemap.xml

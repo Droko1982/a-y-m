@@ -36,6 +36,12 @@ jobs:
         with:
           node-version: 22
 
+      # Para crear las copias livianas de las fotos (srcset). Si fallara, el
+      # generador publica igual con las fotos originales.
+      - name: Instalar sharp (fotos livianas)
+        continue-on-error: true
+        run: npm install --no-save --no-audit --no-fund --no-package-lock sharp@0.34
+
       - name: Estado de la publicación anterior
         run: |
           DOMINIO="$(tr -d ' \r\n' < CNAME 2>/dev/null || true)"

@@ -3,6 +3,41 @@
    Paleta tierra: modo claro (marfil/beige) · modo oscuro (espresso) · esquinas cuadradas
    ========================================================= */
 
+/* ---------- Fuentes (servidas desde la tienda, sin Google Fonts) ----------
+   Fraunces e Inter, licencia SIL Open Font License 1.1. Solo el juego latino
+   (cubre todo el español). Son variables: un archivo sirve para 400-600.
+   Servirlas desde aquí evita una conexión extra antes de pintar y que el
+   navegador le pase la IP del visitante a Google sin su permiso. */
+@font-face {
+    font-family: 'Fraunces'; font-style: normal; font-weight: 400 600; font-display: swap;
+    src: url("../assets/fonts/fraunces-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap;
+    src: url("../assets/fonts/fraunces-italic-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Inter'; font-style: normal; font-weight: 400 600; font-display: swap;
+    src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fuentes de respaldo con las medidas de Fraunces e Inter (medidas en el
+   navegador): mientras llega la fuente propia, el texto ya ocupa el mismo
+   espacio, así que al cambiar no se mueve nada ni "crece" el título. */
+@font-face {
+    font-family: 'Fraunces Respaldo';
+    src: local('Georgia'), local('Times New Roman'), local('Noto Serif');
+    size-adjust: 88.7%; ascent-override: 110.5%; descent-override: 29.3%; line-gap-override: 0%;
+}
+@font-face {
+    font-family: 'Inter Respaldo';
+    src: local('Arial'), local('Helvetica'), local('Roboto');
+    size-adjust: 104.5%; ascent-override: 92.8%; descent-override: 23%; line-gap-override: 0%;
+}
+
 /* ---------- Tokens de tema ---------- */
 :root,
 [data-theme="light"] {
@@ -70,7 +105,7 @@ html {
 }
 
 body {
-    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.65;
@@ -81,7 +116,7 @@ body {
 }
 
 h1, h2, h3, .brand-name {
-    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    font-family: 'Fraunces', 'Fraunces Respaldo', Georgia, 'Times New Roman', serif;
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -.01em;
@@ -105,7 +140,7 @@ img { max-width: 100%; display: block; }
     align-items: center;
     justify-content: center;
     gap: 9px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     font-weight: 600;
     font-size: .96rem;
     line-height: 1;
@@ -205,7 +240,7 @@ img { max-width: 100%; display: block; }
     font-size: .58rem;
     letter-spacing: .42em;
     color: var(--text-soft);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     font-weight: 500;
     margin-top: 2px;
     padding-left: 2px;
@@ -289,7 +324,7 @@ img { max-width: 100%; display: block; }
 }
 .hero-inner { position: relative; max-width: 830px; }
 .eyebrow {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     text-transform: uppercase;
     letter-spacing: .24em;
     font-size: .72rem;
@@ -394,7 +429,7 @@ section[id] { scroll-margin-top: 84px; }
 
 .tag {
     display: inline-block;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     font-size: .68rem;
     font-weight: 700;
     letter-spacing: .12em;
@@ -525,7 +560,7 @@ section[id] { scroll-margin-top: 84px; }
 .it-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 14px; }
 .ic-stat { display: flex; flex-direction: column; }
 .ic-num {
-    font-family: 'Fraunces', serif; font-size: clamp(1.7rem, 4.4vw, 2.4rem);
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: clamp(1.7rem, 4.4vw, 2.4rem);
     font-weight: 600; line-height: 1.05; color: var(--accent);
 }
 .ic-label { font-size: .84rem; color: var(--text-soft); margin-top: 4px; max-width: 16ch; }
@@ -557,7 +592,7 @@ section[id] { scroll-margin-top: 84px; }
     box-shadow: var(--shadow-sm);
 }
 .impact-quote p {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif;
     font-style: italic;
     font-size: 1.34rem;
     line-height: 1.45;
@@ -597,7 +632,7 @@ section[id] { scroll-margin-top: 84px; }
     border-radius: 50%;
     background: var(--accent);
     color: var(--accent-ink);
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif;
     font-size: 1.35rem;
     font-weight: 600;
     margin-bottom: 18px;
@@ -823,7 +858,7 @@ html[data-page="contacto"]   main section[data-view]:not([data-view="contacto"])
 /* ---------- Hero con foto de fondo (Tienda) ---------- */
 .hero--photo {
     position: relative; min-height: 80vh; display: flex; align-items: center;
-    background: #1a1a1a url("../assets/tienda-oceano.jpeg") center top / cover no-repeat;
+    background: #1a1a1a url("../assets/hero/tienda-oceano-1000.webp") center top / cover no-repeat;
 }
 .hero--photo::before {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -868,7 +903,7 @@ html[data-page="contacto"]   main section[data-view]:not([data-view="contacto"])
     border-radius: var(--radius-sm);
     background: none;
     color: var(--text-soft);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     cursor: pointer;
     transition: background .2s ease, color .2s ease;
 }
@@ -904,14 +939,14 @@ html[data-page="contacto"]   main section[data-view]:not([data-view="contacto"])
 .product-name { font-size: 1.16rem; margin-bottom: 6px; }
 .product-desc { font-size: .87rem; color: var(--text-soft); margin-bottom: 16px; flex: 1; }
 .product-buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.product-price { font-family: 'Fraunces', serif; font-size: 1.28rem; font-weight: 600; color: var(--text); }
+.product-price { font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 1.28rem; font-weight: 600; color: var(--text); }
 .btn-add {
     background: var(--accent);
     color: var(--accent-ink);
     border: none;
     border-radius: var(--radius-sm);
     padding: 11px 20px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     font-weight: 600;
     font-size: .9rem;
     cursor: pointer;
@@ -938,7 +973,7 @@ html[data-page="contacto"]   main section[data-view]:not([data-view="contacto"])
     flex: 1 1 180px; max-width: 240px; text-align: center;
     background: var(--surface); border: 1px solid var(--line); padding: 24px 18px;
 }
-.os-num { display: block; font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 600; color: var(--accent); }
+.os-num { display: block; font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 2rem; font-weight: 600; color: var(--accent); }
 .os-label { display: block; font-size: .85rem; color: var(--text-soft); margin-top: 6px; }
 .oceano-cta { max-width: 640px; margin: 0 auto; text-align: center; }
 .oceano-cta-btns { justify-content: center; margin-top: 22px; }
@@ -963,12 +998,12 @@ html[data-page="contacto"]   main section[data-view]:not([data-view="contacto"])
     position: absolute; top: 12px; left: 16px; z-index: 2;
     display: flex; flex-direction: column; line-height: .8;
     color: #F7F2E8;
-    font-family: 'Fraunces', serif; font-weight: 600;
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-weight: 600;
     font-size: 2.5rem; letter-spacing: .015em;
     text-shadow: 0 2px 16px rgba(0,0,0,.45);
 }
 .cc-index small {
-    font-family: 'Inter', sans-serif; font-weight: 600;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif; font-weight: 600;
     font-size: .6rem; letter-spacing: .3em; text-transform: uppercase;
     opacity: .92; margin-bottom: 7px;
 }
@@ -1001,7 +1036,7 @@ html:not([lang="en"]) .size-in { display: none; }
 .ocean-quote {
     max-width: 720px; margin: 34px auto 0; padding: 6px 0 6px 24px;
     border-left: 4px solid var(--accent);
-    font-family: 'Fraunces', serif; font-style: italic; font-size: 1.28rem; line-height: 1.5; color: var(--text);
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-style: italic; font-size: 1.28rem; line-height: 1.5; color: var(--text);
 }
 .ocean-stats { margin-top: 40px; }
 
@@ -1011,13 +1046,13 @@ html:not([lang="en"]) .size-in { display: none; }
 /* Línea de cierre del portal de colecciones */
 .portal-outro {
     margin-top: 12px;
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif;
     font-style: italic;
     color: var(--accent);
 }
 .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; max-width: 900px; margin: 0 auto; }
 .action-card { background: var(--surface); border: 1px solid var(--line); padding: 28px 26px; }
-.action-num { display: block; font-family: 'Fraunces', serif; font-size: 1.7rem; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
+.action-num { display: block; font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 1.7rem; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
 .action-card h3 { font-size: 1.14rem; margin-bottom: 8px; }
 .action-card p { color: var(--text-soft); font-size: .95rem; line-height: 1.6; }
 @media (max-width: 700px) { .actions-grid { grid-template-columns: 1fr; } }
@@ -1097,16 +1132,16 @@ html:not([lang="en"]) .size-in { display: none; }
     margin-left: 2px; cursor: pointer;
 }
 .ci-remove:hover { color: #c0392b; }
-.ci-line { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1rem; white-space: nowrap; }
+.ci-line { font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-weight: 600; font-size: 1rem; white-space: nowrap; }
 .cart-empty { padding: 44px 24px; text-align: center; color: var(--text-soft); }
 .cart-foot { padding: 20px 24px 26px; border-top: 1px solid var(--line); }
 .cart-total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; font-size: 1rem; }
-.cart-total strong { font-family: 'Fraunces', serif; font-size: 1.5rem; }
+.cart-total strong { font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 1.5rem; }
 .cart-checkout { width: 100%; }
 .cart-continue {
     width: 100%; margin-top: 10px; padding: 12px;
     background: none; border: 1px solid var(--line); border-radius: var(--radius-sm);
-    color: var(--text); font-family: 'Inter', sans-serif; font-weight: 600; font-size: .92rem; cursor: pointer;
+    color: var(--text); font-family: 'Inter', 'Inter Respaldo', sans-serif; font-weight: 600; font-size: .92rem; cursor: pointer;
 }
 .cart-continue:hover { border-color: var(--accent); color: var(--accent); }
 .cart-note { text-align: center; font-size: .78rem; color: var(--text-soft); margin-top: 12px; }
@@ -1165,7 +1200,7 @@ body.cart-open { overflow: hidden; }
     border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--bg); color: var(--text-soft);
     font-size: .82rem; font-weight: 600; cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif;
     transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .size-pill:hover { border-color: var(--accent); color: var(--accent); }
@@ -1187,7 +1222,7 @@ body.cart-open { overflow: hidden; }
 .faq-item summary {
     list-style: none; cursor: pointer; padding: 20px 24px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 500; color: var(--text);
+    font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 1.1rem; font-weight: 500; color: var(--text);
 }
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item summary:hover { color: var(--accent); }
@@ -1344,7 +1379,7 @@ body.cart-open { overflow: hidden; }
 .pv-fit-btn.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .pv-sizes { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .pv-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 10px; }
-.pv-price { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 600; color: var(--text); }
+.pv-price { font-family: 'Fraunces', 'Fraunces Respaldo', serif; font-size: 1.5rem; font-weight: 600; color: var(--text); }
 .pv-add { white-space: nowrap; }
 body.pv-open { overflow: hidden; }
 
@@ -1371,7 +1406,7 @@ body.pv-open { overflow: hidden; }
     font-size: .82rem; line-height: 1;
     transition: border-color .2s, color .2s, transform .2s;
 }
-.ocean-stat-link strong { font-family: 'Fraunces', serif; color: var(--accent); font-size: 1rem; font-weight: 600; }
+.ocean-stat-link strong { font-family: 'Fraunces', 'Fraunces Respaldo', serif; color: var(--accent); font-size: 1rem; font-weight: 600; }
 .ocean-stat-link .osl-arrow { opacity: .45; transition: transform .2s, opacity .2s; }
 .ocean-stat-link:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
 .ocean-stat-link:hover .osl-arrow { transform: translateX(3px); opacity: .85; }
@@ -1407,7 +1442,7 @@ body.pv-open { overflow: hidden; }
 .shop-tab {
     flex: 1; padding: 11px 14px; border: none; border-radius: var(--radius-sm);
     background: none; color: var(--text-soft); cursor: pointer;
-    font-family: 'Inter', sans-serif; font-weight: 600; font-size: .95rem;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif; font-weight: 600; font-size: .95rem;
     transition: background .2s ease, color .2s ease;
 }
 .shop-tab:hover { color: var(--accent); }
@@ -1447,13 +1482,13 @@ body.pv-open { overflow: hidden; }
 .hero--felina::after {
     content: ""; position: absolute; z-index: 0; top: 0; bottom: 0; right: 0;
     aspect-ratio: 1122 / 1402; pointer-events: none;
-    background: url("../assets/felina-leopardo-rama.jpg") center / cover no-repeat;
+    background: url("../assets/hero/felina-leopardo-rama-1122.webp") center / cover no-repeat;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%);
             mask-image: linear-gradient(90deg, transparent 0%, #000 40%);
 }
 /* En el celular, la foto llena la portada, encuadrada en la cara */
 @media (max-width: 820px) {
-    .hero--felina { background: #0d150b url("../assets/felina-leopardo-rama.jpg") 90% center / cover no-repeat; }
+    .hero--felina { background: #0d150b url("../assets/hero/felina-leopardo-rama-1122.webp") 90% center / cover no-repeat; }
     .hero--felina::after { display: none; }
 }
 /* Horma en la ventana de fotos: ya no se elige, la define el espacio */
@@ -1469,7 +1504,7 @@ section[id] { scroll-margin-top: 84px; }
 
 /* Océano: portada con foto (la tortuga) */
 .hero--oceano {
-    background: #0b1b22 url("../assets/oceano-tortuga.jpg") center 40% / cover no-repeat;
+    background: #0b1b22 url("../assets/hero/oceano-tortuga-900.webp") center 40% / cover no-repeat;
 }
 @media (max-width: 820px) { .hero--oceano { background-position: 55% center; } }
 
@@ -1543,7 +1578,7 @@ section[id] { scroll-margin-top: 84px; }
 .cart-item .ci-dot img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
 .ci-link {
     border: none; background: none; padding: 2px 0; cursor: pointer;
-    font: 600 .78rem 'Inter', sans-serif; color: var(--accent);
+    font: 600 .78rem 'Inter', 'Inter Respaldo', sans-serif; color: var(--accent);
     text-decoration: underline; text-underline-offset: 3px;
 }
 .ci-link:hover { color: var(--text); }
@@ -1558,7 +1593,7 @@ section[id] { scroll-margin-top: 84px; }
 .ci-color-opt {
     display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; cursor: pointer;
     border: 1px solid var(--line); background: var(--surface); color: var(--text);
-    font: 500 .8rem 'Inter', sans-serif; border-radius: var(--radius-sm);
+    font: 500 .8rem 'Inter', 'Inter Respaldo', sans-serif; border-radius: var(--radius-sm);
     transition: border-color .15s, box-shadow .15s;
 }
 .ci-color-opt:hover { border-color: var(--accent); }
@@ -1567,7 +1602,7 @@ section[id] { scroll-margin-top: 84px; }
 .ci-color-pend { font-size: .84rem; color: var(--text); margin: 11px 0 0; }
 .ci-color-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ci-confirm, .ci-cancel {
-    padding: 9px 14px; cursor: pointer; font: 600 .82rem 'Inter', sans-serif;
+    padding: 9px 14px; cursor: pointer; font: 600 .82rem 'Inter', 'Inter Respaldo', sans-serif;
     border-radius: var(--radius-sm); border: 1px solid var(--accent);
 }
 .ci-confirm { background: var(--accent); color: var(--accent-ink); }
@@ -1583,3 +1618,177 @@ section[id] { scroll-margin-top: 84px; }
 @keyframes aym-sacude { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .cart-aviso.is-alerta { animation: none; } }
 .cart-checkout.is-bloqueado { opacity: .55; }
+
+/* =========================================================
+   v3 — Conversión: portada con precio, destacadas, aviso al
+   agregar, guía de tallas en ventana, confianza, reseñas,
+   aviso de cookies y WhatsApp flotante que no tapa "Agregar"
+   ========================================================= */
+
+/* ---------- Portada de la tienda: foto como <img> ---------- */
+.hero--tienda { background: #1a1a1a; }
+.hero-foto {
+    position: absolute; inset: 0; z-index: 0;
+    width: 100%; height: 100%; max-width: none;
+    object-fit: cover; object-position: center top;
+}
+.hero--tienda .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.5rem); margin-bottom: 12px; }
+.hero--tienda { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(48px, 6vw, 80px); }
+.hero-slogan {
+    font-family: 'Fraunces', 'Fraunces Respaldo', Georgia, serif; font-style: italic;
+    font-size: clamp(1.1rem, 2.4vw, 1.45rem); color: #F3E7CC; margin-bottom: 14px;
+    text-shadow: 0 2px 16px rgba(0,0,0,.6), 0 1px 3px rgba(0,0,0,.5);
+}
+.hero--tienda .hero-sub { margin-bottom: 18px; }
+.hero-desde {
+    display: inline-block; margin-bottom: 24px;
+    padding: 8px 14px; font-size: .95rem; color: #fff;
+    background: rgba(16,14,10,.48); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.hero-desde strong { font-family: 'Fraunces', 'Fraunces Respaldo', Georgia, serif; font-size: 1.15em; font-weight: 600; }
+.hero-desde[data-pendiente] { visibility: hidden; }
+@media (max-width: 820px) {
+    .hero-foto { object-position: 64% top; }
+    .hero--tienda { min-height: 0; padding: 36px 0 34px; }
+    .hero--tienda .hero-inner { min-height: calc(100svh - 190px); align-content: end; }
+    .hero--tienda .hero-sub { display: none; }       /* en el celular, directo al precio y al botón */
+    .hero--tienda .hero-cta .btn { flex: 1 1 auto; }
+}
+
+/* ---------- Camisetas destacadas ---------- */
+.destacadas { padding-top: clamp(48px, 8vw, 96px); }
+.destacadas .section-head { margin-bottom: 36px; }
+.destacadas-mas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 40px; }
+
+/* ---------- Tarjeta: envío + guía de tallas ---------- */
+.product-envio { margin-top: 12px; font-size: .8rem; color: var(--text-soft); line-height: 1.45; }
+.link-guia {
+    background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.link-guia:hover { color: var(--text); }
+.link-wa { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.link-wa:hover { color: var(--text); }
+.shop-ayuda, .faq-mas { text-align: center; margin-top: 26px; font-size: .95rem; color: var(--text-soft); }
+.faq-mas { text-align: left; }
+
+/* ---------- Ventana de la camiseta: envío, WhatsApp, confianza ---------- */
+.pv-envio { font-size: .86rem; color: var(--text-soft); margin-top: 2px; }
+.pv-wa { font-size: .9rem; align-self: flex-start; }
+.confianza {
+    list-style: none; display: grid; gap: 6px; margin-top: 6px;
+    padding: 12px 14px; background: var(--bg-alt); border: 1px solid var(--line);
+    font-size: .84rem; color: var(--text-soft); line-height: 1.45;
+}
+.confianza li span[aria-hidden] { display: inline-block; width: 1.4em; }
+.cart-confianza { text-align: center; font-size: .74rem; color: var(--text-soft); margin-top: 8px; line-height: 1.5; }
+
+/* ---------- Aviso al agregar al carrito ---------- */
+.add-toast {
+    position: fixed; z-index: 150; right: 22px; bottom: 22px;
+    width: min(380px, calc(100vw - 24px));
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    padding: 14px 16px 16px;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity .25s ease, transform .25s ease;
+}
+.add-toast.show { opacity: 1; transform: none; }
+.add-toast-x {
+    position: absolute; top: 6px; right: 8px; width: 30px; height: 30px;
+    background: none; border: 0; font-size: 1.4rem; line-height: 1; color: var(--text-soft); cursor: pointer;
+}
+.add-toast-x:hover { color: var(--text); }
+.add-toast-top { display: flex; gap: 12px; align-items: center; padding-right: 26px; }
+.add-toast-img { width: 52px; height: 58px; object-fit: cover; background: var(--green-soft); flex-shrink: 0; }
+.add-toast-txt { display: flex; flex-direction: column; font-size: .84rem; color: var(--text-soft); line-height: 1.4; }
+.add-toast-txt strong { color: var(--text); font-size: .95rem; }
+.add-toast-btns { display: grid; gap: 8px; margin-top: 12px; }
+.add-toast-btns .btn { padding: 13px 16px; }
+.add-toast-ver {
+    background: none; border: 1.5px solid var(--line); padding: 11px 16px; cursor: pointer;
+    font-family: 'Inter', 'Inter Respaldo', sans-serif; font-weight: 600; font-size: .9rem; color: var(--text);
+}
+.add-toast-ver:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 680px) {
+    .add-toast { left: 12px; right: 12px; bottom: 12px; width: auto; }
+}
+
+/* ---------- WhatsApp flotante: se aparta para no tapar ---------- */
+.wa-float { transition: transform .25s ease, box-shadow .25s ease, opacity .2s ease; }
+.wa-float.is-apartado,
+body.toast-open .wa-float,
+body.cookies-abierto .wa-float,
+body.cart-open .wa-float,
+body.pv-open .wa-float,
+body.guia-open .wa-float { opacity: 0; transform: scale(.6); pointer-events: none; }
+
+/* ---------- Guía de tallas (ventana) ---------- */
+.guia-modal {
+    position: fixed; inset: 0; z-index: 230;
+    background: rgba(0,0,0,.5);
+    display: grid; place-items: center; padding: 16px;
+    opacity: 0; transition: opacity .22s ease;
+}
+.guia-modal.open { opacity: 1; }
+.guia-caja {
+    position: relative; width: min(760px, 100%); max-height: 90vh; overflow-y: auto;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    padding: 28px 26px 24px;
+}
+.guia-cerrar {
+    position: absolute; top: 10px; right: 10px; width: 38px; height: 38px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 50%;
+    font-size: 1.4rem; line-height: 1; color: var(--text); cursor: pointer;
+}
+.guia-cerrar:hover { color: var(--accent); border-color: var(--accent); }
+.guia-titulo { font-size: 1.6rem; margin-bottom: 4px; }
+.guia-nota { font-size: .86rem; color: var(--text-soft); margin-bottom: 16px; }
+.guia-bloques { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.guia-bloque { border: 1px solid var(--line); padding: 14px; }
+.guia-bloque.is-esta { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.guia-bloque h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.guia-bloque > p { font-size: .86rem; color: var(--text-soft); margin-bottom: 10px; line-height: 1.5; }
+.guia-tag {
+    font-family: 'Inter', 'Inter Respaldo', sans-serif; font-size: .64rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 3px 7px; vertical-align: middle;
+}
+.guia-bloque .size-table { font-size: .86rem; }
+.guia-bloque .size-table th, .guia-bloque .size-table td { padding: 7px 6px; }
+.guia-como, .guia-ayuda { font-size: .88rem; color: var(--text-soft); margin-top: 14px; line-height: 1.55; }
+@media (max-width: 620px) { .guia-bloques { grid-template-columns: 1fr; } .guia-caja { padding: 24px 16px 18px; } }
+body.guia-open { overflow: hidden; }
+
+/* ---------- Reseñas ---------- */
+.resenas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.resena { background: var(--surface); border: 1px solid var(--line); padding: 24px 22px; display: flex; flex-direction: column; gap: 12px; }
+.resena-estrellas { color: var(--accent); letter-spacing: .12em; }
+.resena-estrellas span { opacity: .25; }
+.resena blockquote { font-family: 'Fraunces', 'Fraunces Respaldo', Georgia, serif; font-size: 1.08rem; line-height: 1.5; }
+.resena figcaption { font-size: .88rem; color: var(--text-soft); margin-top: auto; }
+.resena-prenda { display: block; font-size: .8rem; }
+
+/* ---------- Aviso de cookies ---------- */
+.cookie-banner {
+    position: fixed; z-index: 160; left: 16px; right: 16px; bottom: 16px; /* encima del aviso de "agregado" */
+    max-width: 760px; margin: 0 auto;
+    display: flex; gap: 16px; align-items: center;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    padding: 16px 18px;
+}
+.cookie-txt { font-size: .84rem; line-height: 1.5; color: var(--text-soft); }
+.cookie-txt strong { color: var(--text); }
+.cookie-txt a { color: var(--accent); text-decoration: underline; }
+.cookie-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.cookie-btns .btn { padding: 11px 18px; font-size: .9rem; }
+@media (max-width: 620px) {
+    .cookie-banner { flex-direction: column; align-items: stretch; left: 8px; right: 8px; bottom: 8px; }
+    .cookie-btns .btn { flex: 1; }
+}
+
+/* Estas piezas usan display:flex/grid, que anula el atributo hidden: sin esta
+   regla, la guía cerrada quedaba como una capa invisible que tapaba los clics. */
+.cookie-banner[hidden], .guia-modal[hidden], .add-toast[hidden], .resenas[hidden] { display: none !important; }

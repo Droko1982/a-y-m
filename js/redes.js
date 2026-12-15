@@ -69,22 +69,38 @@
     });
   }
 
-  function load() {
+  /* Lee data/negocio.json una sola vez. Lo usan también la tienda (días de
+     envío en las señales de confianza) y la página /links (botones de redes). */
+  var promesa = null;
+  function cargar(base) {
+    if (promesa) return promesa;
     try {
-      fetch("data/negocio.json", { cache: "no-store" })
+      promesa = fetch((base || "") + "data/negocio.json", { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
-          if (!data || typeof data !== "object") return;
+          if (!data || typeof data !== "object") return { negocio: {}, redes: [] };
+          window.AYM_NEGOCIO = data;
           var enlaces = [];
           REDES.forEach(function (red) {
             var url = direccion(data[red[0]], red[2]);
-            if (url) enlaces.push({ url: url, nombre: red[1], icono: red[3] });
+            if (url) enlaces.push({ clave: red[0], url: url, nombre: red[1], icono: red[3] });
           });
-          pintar(enlaces);
-          marcarSeo(enlaces.map(function (r) { return r.url; }));
+          try { document.dispatchEvent(new CustomEvent("aym:negocio", { detail: data })); } catch (e) {}
+          return { negocio: data, redes: enlaces };
         })
-        .catch(function () {});
-    } catch (e) {}
+        .catch(function () { return { negocio: {}, redes: [] }; });
+    } catch (e) { promesa = Promise.resolve({ negocio: {}, redes: [] }); }
+    return promesa;
+  }
+  window.AYM_REDES = { cargar: cargar, direccion: direccion, lista: REDES };
+
+  function load() {
+    /* La página /links llama a cargar() por su cuenta (con su propia base) */
+    if (!document.getElementById(CAJA)) return;
+    cargar().then(function (r) {
+      pintar(r.redes);
+      marcarSeo(r.redes.map(function (x) { return x.url; }));
+    });
   }
 
   if (document.readyState !== "loading") load();
